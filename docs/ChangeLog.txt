@@ -17,7 +17,7 @@ the old key.
 • Graph: new graph horizon_allpools_occupancy ("Occupied machines with
 thresholds") with warning and critical line for hv-AllPools. The graph
 horizon_pool_overview is unchanged and stays without threshold lines.
-• Translation: horizon_mon.po updated (4 entries replaced, 1 added, 55
+• Translation: horizon_mon.po updated (4 entries replaced, 11 added, 65
 entries), multisite.mo recompiled.
 • Documentation: architecture (German and English), rollout checklist
 and ToDo list updated for 0.2.0.

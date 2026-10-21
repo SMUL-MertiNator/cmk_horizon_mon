@@ -223,7 +223,7 @@ item 7).
 ## 3.9 Translation
 File:  local/share/check_mk/locale/packages/horizon_mon/de/LC_MESSAGES/
 horizon_mon.po
-* Catalog "multisite"; 55 entries (without the header entry); no
+* Catalog "multisite"; 65 entries (without the header entry); no
 duplicates.
 * All titles, help texts, labels and messages in the rulesets are in
 English in the code. The German texts come from the .po.

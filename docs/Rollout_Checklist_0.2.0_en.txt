@@ -137,7 +137,7 @@ python3 set_platform_header.py --version 0.2.0 --check
 cd ~/local/share/check_mk/locale/packages/horizon_mon/de/LC_MESSAGES/
 msgfmt -c horizon_mon.po -o multisite.mo && ls -l multisite.mo
 [ ] multisite.mo is not older than horizon_mon.po.
-[ ] The .po holds 55 entries (without the header entry), see
+[ ] The .po holds 65 entries (without the header entry), see
 msgfmt -c --statistics horizon_mon.po -o /dev/null
 3.4 Load the configuration
 [ ] cmk -R

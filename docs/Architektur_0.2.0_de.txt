@@ -226,7 +226,7 @@ Punkt 7).
 ## 3.9 Übersetzung
 Datei:  local/share/check_mk/locale/packages/horizon_mon/de/LC_MESSAGES/
 horizon_mon.po
-* Katalog "multisite"; 55 Einträge (ohne Kopfeintrag); keine
+* Katalog "multisite"; 65 Einträge (ohne Kopfeintrag); keine
 Duplikate.
 * Alle Titel, Hilfetexte, Labels und Meldungen der Rulesets stehen im
 Code auf Englisch. Die deutschen Texte kommen aus der .po.
