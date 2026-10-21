@@ -92,4 +92,9 @@ archived_mkps/     previous MKP packages
 Version 0.2.0, in operation on Checkmk 2.4.
 
 - Maintainer: `<Thomas Merten, teIuK SMUL, thomas-merten@gmx.de>`
-- License: `<KannNiemandBezahlen>`
+- License: 
+## Lizenz
+
+Dieses Projekt steht unter der **GNU General Public License v2.0** (GPLv2). 
+
+Weitere Informationen findest du in der Datei [LICENSE](LICENSE).
