@@ -66,7 +66,7 @@ The full step-by-step procedure with acceptance checks is in the rollout checkli
 |---|---|
 | [Architecture (EN)](docs/Architecture_0.2.0_en.txt) / [DE](docs/Architektur_0.2.0_de.txt) | Files, data flow, sections, services, troubleshooting |
 | [Rollout checklist](docs/Rollout_Checklist_0.2.0_en.txt) | Installation, test, update, rollback, sign-off |
-| [ChangeLog](ChangeLog.txt) | Changes per version |
+| [ChangeLog](docs/ChangeLog.txt) | Changes per version |
 | [ToDo](docs/ToDo.txt) | Open points |
 
 ## Known limitations
