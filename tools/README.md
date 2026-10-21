@@ -75,8 +75,6 @@ compile the multisite.mo if add / fix translation in horizon_mon.po
 
 ```bash
 msgfmt -c --statistics horizon_mon.po -o multisite.mo && ls -l multisite.mo
-
-
 cmk -R
 omd restart apache
 ```
