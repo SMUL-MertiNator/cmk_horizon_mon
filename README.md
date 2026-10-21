@@ -2,7 +2,7 @@
 
 Checkmk extension for monitoring an Omnissa Horizon environment: desktop pools, machine states and Unified Access Gateways (UAG).
 
-![Version](https://img.shields.io/badge/version-0.2.0-blue) ![Checkmk](https://img.shields.io/badge/Checkmk-2.4%20%7C%202.5-green) ![Horizon](https://img.shields.io/badge/Omnissa%20Horizon-25.03%2B-lightgrey)
+![Version 0.2.0](docs/images/version-0.2.0.svg) ![Checkmk](docs/images//Checkmk-2.4%20%7C%202.5-green) ![Horizon](docs/images/Omnissa%20Horizon-25.03%2B-lightgrey)
 
 ## Getting started
 
