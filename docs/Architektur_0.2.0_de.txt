@@ -243,8 +243,7 @@ Nach Textänderungen im Code Anzahl und Wortlaut abgleichen.
 Versionszeile aller Dateiköpfe auf "Checkmk 2.4 and 2.5" und setzt
 auf Wunsch die Versionsnummer (--version). Standard ist ein
 Trockenlauf; geschrieben wird nur mit --apply, mit Sicherung der
-Originale außerhalb von ~/local. Mit --fix-ps1-header wird auch der
-Kommentarblock des PowerShell-Plugins geordnet. Gemeldet, aber nie
+Originale außerhalb von ~/local. Gemeldet, aber nie
 geändert werden: abweichender "File:"-Pfad, CRLF-Zeilenenden,
 Leerzeichen am Zeilenende, Version im .po-Kopf.
 =======================================================================

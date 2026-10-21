@@ -240,8 +240,7 @@ text changes in the code, compare count and wording.
 line of all file headers to "Checkmk 2.4 and 2.5" and, on request,
 sets the version number (--version). The default is a dry run;
 files are written only with --apply, with a backup of the originals
-outside ~/local. With --fix-ps1-header it also puts the comment
-block of the PowerShell plugin in order. Reported but never
+outside ~/local. Reported but never
 changed: a deviating "File:" path, CRLF line endings, trailing
 whitespace, the version in the .po header.
 =======================================================================
