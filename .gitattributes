@@ -1,0 +1,30 @@
+# .gitattributes for horizon_mon
+# Store all text files with LF line endings in the repository and check
+# them out with LF on every platform. Needed because the scripts run on
+# the Checkmk server (Linux): CRLF breaks shell scripts ("bad interpreter").
+
+# Default: let Git detect text files and normalise them to LF
+* text=auto eol=lf
+
+# Shell scripts must always be LF
+*.sh   text eol=lf
+
+# Python (plugins, rulesets, graphing, tools)
+*.py   text eol=lf
+
+# PowerShell agent plugin (PowerShell reads LF without problems)
+*.ps1  text eol=lf
+
+# Translations and documentation
+*.po   text eol=lf
+*.pot  text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+
+# Binary files: never touch
+*.mkp  binary
+*.mo   binary
+*.png  binary
+*.PNG  binary
+*.jpg  binary
+*.zip  binary
