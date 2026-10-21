@@ -83,8 +83,8 @@ README.md          this file
 ChangeLog.txt      changes per version
 docs/              architecture, rollout checklist, ToDo, images
 local/             extension source (layout as on the Checkmk server)
-AllFiles/          full code export per version
-Archived-MKPs/     previous MKP packages
+all_files_source/          full code export per version
+archived_mkps/     previous MKP packages
 ```
 
 ## Status and contact
