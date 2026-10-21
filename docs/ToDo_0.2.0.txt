@@ -1,0 +1,153 @@
+# HORIZON_MON - TODO
+# Version 0.2.0 - applies to Checkmk 2.4 and 2.5
+#
+# File: ToDo_0.2.0.txt
+#
+# Version numbering:
+# As of 0.1.3, all files of the extension carry the common extension
+# version. The document version equals the extension version.
+#
+# How to read:
+# Open items come first, then the items closed in 0.2.0. "Decision"
+# means: the owner decides before code or texts are changed. Items
+# marked "derived" come from reading the code and were not observed in
+# operation. The item numbers are used by the architecture document
+# and the rollout checklist ("ToDo, item n"). Numbers are not reused:
+# item 6 is closed, the new item is number 12.
+=======================================================================
+OPEN ITEMS
+=======================================================================
+1. Bakery API v2                                  priority: low
+Move the Bakery configuration from Bakery API v1 to v2 as soon as v2
+is stable. Watch the announcements for the next Checkmk major
+version. Before the move, check the load paths and the API versions
+again for the Checkmk version in use (Arch. 2, 8.6).
+2. UAG: thresholds when OCSPSTATUS=FAILED is ignored
+priority: medium, decision
+Derived. With "Ignore OCSPSTATUS=FAILED" on and OCSPSTATUS=FAILED as
+the only reason, the service stays OK and the remaining validity is
+not compared with the thresholds, even if the API delivers cert_days.
+A certificate that runs out meanwhile raises no alarm. This is
+documented (Arch. 6.4, 8.1; rollout checklist 1, 8.4) and intended,
+but a risk. Option: apply cert_levels in this branch whenever
+cert_days is present. Changes: agent_based/horizon_mon_uag.py,
+Arch. 6.4/8.1, rollout checklist 1 and 8.4.
+3. Help text of ignore_ocsp_failed                 priority: medium
+The help text in rulesets/horizon_mon_uag_rule.py does not say that
+the remaining validity is not checked (as long as item 2 is open).
+Changing the text changes the msgid: update the .po and run msgfmt
+again. Do it together with item 2.
+4. UAG error line without prefix                   priority: low
+Derived. The error line of the UAG section is shown without the prefix
+"Horizon API error:" that the pool and machine-state services use.
+One line in agent_based/horizon_mon_uag.py; adjust Arch. 8.7.
+5. Pool error display in operation                 priority: medium
+Since 0.1.5 the ERROR line is evaluated; verified by code and parser
+test only. Run the test of the rollout checklist 8.6 once per
+environment (wrong FQDN or gMSA name on a test host) and then change
+the wording in Arch. 8.3 and 11 from "not yet observed" to
+"verified".
+7. Graphs of the machine-state services           priority: low
+Derived. There is no graphing definition for already_used_total,
+unreachable_total and the per-pool metrics. Check a graph of
+hv-AlreadyUsed in the web interface; add titles, unit and colors in
+the graphing folder if the default display is not good enough.
+8. Level validation                               priority: low
+The machine-state rules reject levels below 0 (NumberInRange). The
+AllPools levels and cert_levels accept negative values. Harmless, but
+inconsistent.
+9. Verification gaps                              priority: medium
+Not verified: Horizon versions below 25.03; the behavior of
+OCSPSTATUS=FAILED and the missing days_before_expiry against the
+Omnissa documentation; the Horizon role that the gMSA account needs
+(rollout checklist 2). The license endpoint and its role: item 12.
+10. Path in the header of the Bakery configuration priority: low,
+decision
+The header of horizon_mon_bakery_config.py names
+local/lib/python3/cmk/base/cee/plugins/bakery/ (Checkmk 2.5). On the
+Checkmk 2.4 installation the file lies in
+local/lib/check_mk/base/cee/plugins/bakery/ (Arch. 2). Decide whether
+the header names both paths. set_platform_header.py reports the
+"File:" entry of this file.
+11. Trailing whitespace                            priority: low
+agent_based/horizon_mon_pool_usage.py: two blanks at the end of the
+ERROR_KEY line (still present in 0.2.0). Remove them. Do not strip
+blanks automatically in the rulesets: help texts are msgids.
+12. License monitoring as its own service       priority: high, decision
+New feature, suggested version 0.3.0. Since 0.2.0 the levels of
+hv-AllPools apply to the occupied machines (occupancy_count; Arch. 3.7,
+6.1) and the graph horizon_allpools_occupancy shows them. This is a
+stand-in. The base of the Horizon license is the number of connected
+and idle sessions. The levels (default WARN 80 / CRIT 100) are fixed
+numbers that someone has to set by hand to the installed license.
+Goal:
+   a) New service for the license (name proposal: hv-License) with its
+   own section, check plugin, ruleset and graph. Usage = connected
+   sessions + idle sessions. These two columns are already in the pool
+   section, so the usage needs no new API call.
+   b) The license logic leaves hv-AllPools. hv-AllPools goes back to
+   plain sums (five metrics, no levels). The graph
+   horizon_allpools_occupancy and the ruleset horizon_mon_allpools
+   (levels_occupancy_count) move into the license service or are
+   removed. Decide which, and how rules that exist already are migrated
+   (see _migrate_allpools).
+   c) The PowerShell plugin reads the installed license from the
+   Horizon REST API (new optional feature in the Bakery rule, as for
+   UAG: one more rule key, one more JSON key, one more section; Arch.
+   4.1, 4.2).
+   d) The thresholds are set from the installed license automatically.
+   Proposal: levels in percent of the licensed number (default WARN at
+   80 percent, CRIT at 100 percent), the license number shown in the
+   summary and drawn as a line in the graph.
+   e) New ruleset (topic Horizon Monitor) for the license service:
+   percent levels or fixed levels, and a fallback to fixed levels if
+   the API delivers no license number. Texts in English in the code,
+   German in the .po (msgfmt again).
+To clarify before the work starts:
+   1) Endpoint and fields: which REST call returns the installed
+   license and which fields hold the licensed number and the license
+   type. Not yet looked up; check the Swagger documentation of the
+   Connection Server. Check also that the Horizon role of the gMSA
+   account may read it (item 9).
+   2) License model: the thresholds make sense for concurrent
+   connections. For Named User licenses the licensed number counts
+   users, not sessions. Define what the service does then (other
+   metric, or OK without levels). SaaS subscriptions are counted by the
+   Horizon Control Plane, so the pod API may not show the number that
+   counts.
+   3) Metric: compare connected + idle with the figure "Total
+   Concurrent Connections" in Horizon Console (Settings > Product
+   Licensing and Usage) over some days. Only then fix the formula.
+   occupancy_count (which also contains disconnected sessions) stays a
+   metric of the pool services.
+   4) Several pods or a Cloud Pod Architecture: one license, several
+   Connection Servers. Decide whether the service counts per host or
+   per environment.
+   5) Optional: license expiry (term licenses) as a second value of the
+   same service, with its own days levels like cert_levels in the UAG
+   rule. Not requested yet.
+Changes: PowerShell plugin, Bakery rule and Bakery config, new
+agent_based plugin, new ruleset, graphing, horizon_mon_pool_usage.py
+(levels out), horizon_mon_allpools_usage.py, .po, architecture (3.x,
+4.x, 6.1, 7, 8), rollout checklist (8.1 and a new chapter), ChangeLog.
+=======================================================================
+CLOSED IN 0.2.0
+=======================================================================
+* Item 6 (threshold lines in the pool graph): new graph
+horizon_allpools_occupancy ("Occupied machines with thresholds") with a
+warning and a critical line for hv-AllPools. The graph
+horizon_pool_overview stays without lines, so the services without
+thresholds keep one combined graph. Note: item 12 moves this graph into
+the license service.
+* hv-AllPools: the levels apply to occupancy_count instead of
+num_connected_sessions (rule key levels_occupancy_count, default WARN
+80 / CRIT 100). _migrate_allpools takes over rules with the old key;
+rules in rules.mk must be saved once in the web interface.
+* Fix: "Parameters of this service" of hv-AllPools ended with KeyError
+'levels_num_connected_sessions' when a stored rule held the old key.
+* Since 0.1.9: service label horizon_mon/type:pool on every
+hv-<PoolName> service; view and dashboard "Horizon pools" (label
+filter, graph columns); setup described in the rollout checklist 8.7.
+* Translation: 55 .po entries, multisite.mo recompiled.
+* Documentation rewritten for 0.2.0: architecture (German and English),
+rollout checklist, ToDo list, ChangeLog.
