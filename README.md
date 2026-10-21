@@ -28,7 +28,7 @@ A PowerShell plugin on a Windows host queries the Horizon REST API and writes Ch
 Bakery rule -> Agent (plugin + .cfg) -> Horizon REST API -> check plugins -> hv-* services and graphs
 ```
 
-![Pool graph](docs/images/pool-graph.png)
+![Pool graph](docs/images/pools-graph.png)
 
 ## What is monitored
 
