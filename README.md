@@ -91,5 +91,5 @@ Archived-MKPs/     previous MKP packages
 
 Version 0.2.0, in operation on Checkmk 2.4.
 
-- Maintainer: `<name, team, e-mail>`
-- License: `<license>`
+- Maintainer: `<Thomas Merten, teIuK SMUL, thomas-merten@gmx.de>`
+- License: `<KannNiemandBezahlen>`
