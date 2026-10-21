@@ -68,3 +68,10 @@ Markdown file. No options.
 Output: `/tmp/horizon_mon_<version>_all.md`. The file name is set in the
 script (`OUT=`) and must be adjusted for each release. Needs LF line
 endings and the execute bit.
+
+## compile language file
+
+compile the multisite.mo if add / fix translation in horizon_mon.po
+
+msgfmt -c --statistics horizon_mon.po -o multisite.mo && ls -l multisite.mo
+
