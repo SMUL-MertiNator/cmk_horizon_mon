@@ -1,5 +1,5 @@
 # horizon_mon.po - German translation (gettext source)
-# Version 0.1.9 - Checkmk 2.4 / catalog "multisite"
+# Version 0.2.0 - Checkmk 2.4 and 2.5 / catalog "multisite"
 #
 # File:
 #   local/share/check_mk/locale/packages/horizon_mon/de/LC_MESSAGES/horizon_mon.po
@@ -15,7 +15,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: de\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Project-Id-Version: horizon_mon 0.1.8\n"
+"Project-Id-Version: horizon_mon 0.2.0\n"
+"PO-Revision-Date: 2026-10-21 14:00+0200\n"
+"Last-Translator: horizon_mon\n"
+"Language-Team: German\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 msgid "Horizon monitoring agent (Windows)"
 msgstr "Horizon-Monitoring-Agent (Windows)"
@@ -59,17 +64,20 @@ msgstr "Der gMSA-Kontoname darf nicht leer sein."
 msgid "Horizon AllPools thresholds"
 msgstr "Horizon-AllPools-Schwellenwerte"
 
-msgid "Configures the upper thresholds for the number of connected sessions across all Horizon pools."
-msgstr "Konfiguriert die oberen Schwellenwerte für die Anzahl der verbundenen Sitzungen über alle Horizon-Pools."
+msgid "Configures the upper thresholds for the number of occupied machines across all Horizon pools."
+msgstr "Konfiguriert die oberen Schwellenwerte für die Anzahl der belegten Maschinen über alle Horizon-Pools."
 
 msgid "Connected sessions"
 msgstr "Verbundene Sitzungen"
 
-msgid "Warning and critical thresholds for the total number of connected sessions. This can be linked to a concurrent connection license limit."
-msgstr "Warn- und kritische Schwellenwerte für die Gesamtzahl der verbundenen Sitzungen. Diese Werte können an das Lizenzlimit für gleichzeitige Verbindungen gekoppelt werden."
+msgid "Warning and critical thresholds for the total number of occupied machines over all pools. Occupied machines include connected, idle and disconnected sessions."
+msgstr "Warn- und kritische Schwellenwerte für die Gesamtzahl der belegten Maschinen über alle Pools. Belegte Maschinen umfassen verbundene, inaktive und getrennte Sitzungen."
 
-msgid "Horizon AllPools connected sessions"
-msgstr "Horizon AllPools – verbundene Sitzungen"
+msgid "Horizon AllPools occupied machines"
+msgstr "Horizon AllPools – belegte Maschinen"
+
+msgid "Occupied machines with thresholds"
+msgstr "Belegte Maschinen mit Schwellenwerten"
 
 msgid "Collect machines in state ALREADY_USED"
 msgstr "Maschinen im Status ALREADY_USED erfassen"

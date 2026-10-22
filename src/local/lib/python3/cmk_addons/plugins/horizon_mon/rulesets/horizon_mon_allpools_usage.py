@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_allpools_usage.py - Checkmk check ruleset (hv-AllPools)
-# Version 0.1.9 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (CheckParameters)
+# Version 0.2.0 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (CheckParameters)
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/rulesets/horizon_mon_allpools_usage.py
@@ -39,24 +39,36 @@ from cmk.rulesets.v1.rule_specs import (
     CustomTopic,
     HostCondition,
 )
-# One key only. The levels are upper levels for the sum of the connected
-# sessions of all pools. The pool services hv-<PoolName> have no ruleset
-# on purpose (architecture, chapter 3.7).
+def _migrate_allpools(value: object) -> dict[str, object]:
+    # 0.1.9: levels_num_connected_sessions was replaced by levels_occupancy_count.
+    if not isinstance(value, dict):
+        return {}
+    params = dict(value)
+    old = params.pop("levels_num_connected_sessions", None)
+    if old is not None:
+        # The old key can only come from a stored rule, so it wins over the default.
+        params["levels_occupancy_count"] = old
+    return params
+# One key only. The levels are upper levels for the sum of the occupied
+# machines of all pools (occupancy_count). The pool services
+# hv-<PoolName> have no ruleset on purpose (architecture, chapter 3.7).
 def _parameter_form_horizon_mon_allpools() -> Dictionary:
     return Dictionary(
         title=Title("Horizon AllPools thresholds"),
         help_text=Help(
             "Configures the upper thresholds for the number of "
-            "connected sessions across all Horizon pools."
+            "occupied machines across all Horizon pools."
         ),
+        migrate=_migrate_allpools,
         elements={
-            "levels_num_connected_sessions": DictElement(
+            "levels_occupancy_count": DictElement(
                 parameter_form=SimpleLevels(
-                    title=Title("Connected sessions"),
+                    title=Title("Occupied sessions"),
                     help_text=Help(
                         "Warning and critical thresholds for the total "
-                        "number of connected sessions. This can be "
-                        "linked to a concurrent connection license limit."
+                        "number of occupied machines over all pools. "
+                        "Occupied machines include connected, idle and "
+                        "disconnected sessions."
                     ),
                     # prefill_fixed_levels is the prefill of the form only.
                     # The default without a rule is set in the CheckPlugin

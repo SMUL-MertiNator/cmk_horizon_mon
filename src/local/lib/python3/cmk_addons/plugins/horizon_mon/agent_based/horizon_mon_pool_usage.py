@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_pool_usage.py - Checkmk agent_based check plugin (pools, hv-AllPools)
-# Version 0.1.9 - Checkmk 2.4 and 2.5 / agent_based API v2
+# Version 0.2.0 - Checkmk 2.4 and 2.5 / agent_based API v2
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/agent_based/horizon_mon_pool_usage.py
@@ -23,7 +23,6 @@
 #   A line "ERROR|<text>" from the PowerShell plugin is kept under
 #   ERROR_KEY. A pool service whose pool is not in the section shows it
 #   as UNKNOWN "Horizon API error: <text>".
-
 
 from typing import Any, Mapping
 from cmk.agent_based.v2 import (
@@ -47,7 +46,7 @@ _ERROR_MARKER = "ERROR"
 # Reserved key for the error text inside the parsed dict. It must never
 # equal a pool name. Discovery skips it; the checks read it through
 # _section_error().
-ERROR_KEY = "__error__"  
+ERROR_KEY = "__error__"
 
 def _section_error(section: Mapping[str, Mapping[str, Any]]) -> str | None:
     entry = section.get(ERROR_KEY)
@@ -233,7 +232,6 @@ def check_horizon_mon_allpools(
     )
     yield from check_levels(
         total_sessions,
-        levels_upper=params.get("levels_num_connected_sessions"),
         metric_name="num_connected_sessions",
         label="Connected sessions total",
         render_func=lambda v: str(int(v)),
@@ -241,6 +239,7 @@ def check_horizon_mon_allpools(
     yield from check_levels(
         total_occupancy,
         metric_name="occupancy_count",
+        levels_upper=params["levels_occupancy_count"],
         label="Occupied machines total",
         render_func=lambda v: str(int(v)),
     )
@@ -268,7 +267,7 @@ check_plugin_horizon_mon_allpools = CheckPlugin(
     discovery_function=discover_horizon_mon_allpools,
     check_function=check_horizon_mon_allpools,
     check_default_parameters={
-        "levels_num_connected_sessions": ("fixed", (80, 100)),
+        "levels_occupancy_count": ("fixed", (80, 100)),
     },
     check_ruleset_name="horizon_mon_allpools",
 )

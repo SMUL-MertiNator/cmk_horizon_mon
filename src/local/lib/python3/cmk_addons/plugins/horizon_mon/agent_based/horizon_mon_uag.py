@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_uag.py - Checkmk agent_based check plugin
-# Version 0.1.9 - Checkmk 2.4 and 2.5 / agent_based API v2
+# Version 0.2.0 - Checkmk 2.4 and 2.5 / agent_based API v2
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/agent_based/horizon_mon_uag.py

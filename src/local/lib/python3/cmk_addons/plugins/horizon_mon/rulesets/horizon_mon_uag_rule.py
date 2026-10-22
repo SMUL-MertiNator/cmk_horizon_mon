@@ -1,110 +1,103 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# horizon_mon_uag_rule.py - Checkmk check ruleset (UAG certificate, OCSP exception)
-# Version 0.1.9 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (CheckParameters)
+# horizon_mon_pools.py - Checkmk graphing (metrics and graph of the pool services)
+# Version 0.2.0 - Checkmk 2.4 and 2.5 / cmk.graphing.v1
 #
 # File:
-#   local/lib/python3/cmk_addons/plugins/horizon_mon/rulesets/horizon_mon_uag_rule.py
+#   local/lib/python3/cmk_addons/plugins/horizon_mon/graphing/horizon_mon_pools.py
 #
 # Version numbering:
 #   As of 0.1.3, all files of the extension carry the common extension
 #   version. Earlier per-file numbers belong to extension versions up to
 #   0.1.2.
 #
-# Role in the chain:
-#   Ruleset for the services hv-UAG-<name> of agent_based/
-#   horizon_mon_uag.py. The rule name must equal check_ruleset_name there
-#   (horizon_mon_uag). The keys cert_levels and ignore_ocsp_failed are read
-#   in that file by _cert_levels() and _ignore_ocsp_failed(). Both are
-#   optional. The default of the CheckPlugin holds only cert_levels.
+# Scope:
+#   The metrics are written by the check plugin horizon_mon_pool_usage.py
+#   for the services hv-<PoolName> and hv-AllPools (same metric names).
+#   The graph "horizon_pool_overview" combines all five values on one scale:
+#   machines, occupied machines, connected (actively used) sessions,
+#   idle sessions and disconnected sessions.
 #
-# Merging:
-#   The parameters are a dictionary, so matching rules are merged key by
-#   key and the first rule wins per key. A rule that holds only
-#   ignore_ocsp_failed leaves the levels at their default. The help text of
-#   ignore_ocsp_failed relies on this.
+# Relation of the values (as delivered by the Horizon API):
+#   occupancy_count = num_connected_sessions + num_idle_sessions
+#                     + num_disconnected_sessions
+#   Idle sessions: the Horizon Client is still connected, but the session
+#   is not actively used. The Horizon web console counts them as
+#   "connected"; the API reports them separately.
 #
-# Texts:
-#   Titles, help texts and labels are English. The German texts are in the
-#   .po file; each msgid must match the joined string here exactly.
-from cmk.rulesets.v1 import Help, Label, Title
-from cmk.rulesets.v1.form_specs import (
-    BooleanChoice,
-    DefaultValue,
-    DictElement,
-    Dictionary,
-    Integer,
-    LevelDirection,
-    SimpleLevels,
-)
-from cmk.rulesets.v1.rule_specs import CheckParameters, CustomTopic, HostAndItemCondition
+# Thresholds:
+#   WarningOf/CriticalOf are deliberately NOT part of the graph. With them,
+#   Checkmk fell apart into single graphs for services without thresholds
+#   (hv-<PoolName>). The service state of hv-AllPools still reacts to the
+#   ruleset; only the threshold lines are not drawn. To be revisited.
 
-def _parameter_form_horizon_mon_uag() -> Dictionary:
-    return Dictionary(
-        title=Title("Horizon UAG certificate"),
-        help_text=Help(
-            "Settings for the services hv-UAG-<name>. The remaining validity "
-            "of the gateway certificate can be monitored with thresholds. A "
-            "certificate reported as invalid (for example OCSPSTATUS=FAILED) "
-            "results in WARN. Only OCSPSTATUS=FAILED can be ignored with the "
-            "option below."
-        ),
-        elements={
-            # SimpleLevels offers "No levels" and "Fixed levels"; the check
-            # receives ("no_levels", None) or ("fixed", (warn, crit)). LOWER:
-            # the state changes when the remaining days fall to or below the
-            # level, so CRIT (7) is smaller than WARN (30). The prefill is
-            # for the form only; the default without a rule is set in the
-            # CheckPlugin (same values).
-            "cert_levels": DictElement(
-                parameter_form=SimpleLevels(
-                    title=Title("Remaining certificate validity"),
-                    help_text=Help(
-                        "The service changes to WARN or CRIT as soon as the "
-                        "remaining validity is at or below the configured "
-                        "number of days. Default: WARN at 30 days, CRIT at "
-                        "7 days."
-                    ),
-                    form_spec_template=Integer(unit_symbol="days"),
-                    level_direction=LevelDirection.LOWER,
-                    prefill_fixed_levels=DefaultValue((30, 7)),
-                ),
-                required=False,
-            ),
-            # Read by _ignore_ocsp_failed(). prefill=True only sets the
-            # check mark when the option is added to a rule. Without this
-            # option OCSPSTATUS=FAILED gives WARN.
-            "ignore_ocsp_failed": DictElement(
-                parameter_form=BooleanChoice(
-                    title=Title("Ignore OCSPSTATUS=FAILED"),
-                    label=Label("The service stays OK if the gateway reports OCSPSTATUS=FAILED"),
-                    help_text=Help(
-                        "A gateway that cannot reach the OCSP responder, for "
-                        "example because a firewall in the DMZ blocks the "
-                        "connection, reports its certificate as invalid with "
-                        "OCSPSTATUS=FAILED. By default this results in WARN. "
-                        "If this option is enabled, only this reason is "
-                        "ignored: the service stays OK and the summary shows "
-                        "'Certificate: OCSPSTATUS=FAILED'. Any other invalid "
-                        "reason still results in WARN. To apply the option to "
-                        "selected hosts or gateways only, create a separate "
-                        "rule that contains just this option."
-                    ),
-                    prefill=DefaultValue(True),
-                ),
-                required=False,
-            ),
-        },
-    )
-# name must equal check_ruleset_name of check_plugin_horizon_mon_uag.
-# HostAndItemCondition: the service has an item (the gateway name), so a
-# rule can be limited to single gateways. The item title "Gateway name" is
-# shown in the rule form.
-rule_spec_horizon_mon_uag = CheckParameters(
-    name="horizon_mon_uag",
-    title=Title("Horizon UAG certificate"),
-    topic=CustomTopic(Title("Horizon Monitor")),
-    parameter_form=_parameter_form_horizon_mon_uag,
-    condition=HostAndItemCondition(item_title=Title("Gateway name")),
+from cmk.graphing.v1 import Title
+from cmk.graphing.v1.graphs import Graph
+from cmk.graphing.v1.metrics import Color, DecimalNotation, Metric, Unit, CriticalOf, WarningOf
+# Plain number without unit text, shared by all metrics of this file.
+UNIT_COUNT = Unit(DecimalNotation(""))
+# Each metric name must equal the metric_name in
+# agent_based/horizon_mon_pool_usage.py (check_levels calls of the pool
+# service and of hv-AllPools). A name that differs there gets no title,
+# unit or color from this file. The colors are fixed so that every line
+# looks the same in every graph.
+metric_num_machines = Metric(
+    name="num_machines",
+    title=Title("Machines"),
+    unit=UNIT_COUNT,
+    color=Color.BLUE,
+)
+
+metric_num_connected_sessions = Metric(
+    name="num_connected_sessions",
+    title=Title("Connected sessions"),
+    unit=UNIT_COUNT,
+    color=Color.GREEN,
+)
+
+metric_occupancy_count = Metric(
+    name="occupancy_count",
+    title=Title("Occupied machines"),
+    unit=UNIT_COUNT,
+    color=Color.ORANGE,
+)
+
+metric_num_disconnected_sessions = Metric(
+    name="num_disconnected_sessions",
+    title=Title("Disconnected sessions"),
+    unit=UNIT_COUNT,
+    color=Color.PURPLE,
+)
+
+metric_num_idle_sessions = Metric(
+    name="num_idle_sessions",
+    title=Title("Idle sessions"),
+    unit=UNIT_COUNT,
+    color=Color.YELLOW,
+)
+# One graph for all five values on one scale. The lines are drawn in the
+# order given: machines, occupied machines, then the three session counts.
+# The graph is used by the pool services and by hv-AllPools because they
+# write the same metric names.
+graph_horizon_pool_overview = Graph(
+    name="horizon_pool_overview",
+    title=Title("Pool machines and sessions"),
+    simple_lines=[
+        "num_machines",
+        "occupancy_count",
+        "num_connected_sessions",
+        "num_idle_sessions",
+        "num_disconnected_sessions",
+    ],
+)
+
+graph_horizon_allpools_occupancy = Graph(
+    name="horizon_allpools_occupancy",
+    title=Title("Occupied machines with thresholds"),
+    simple_lines=[
+        "occupancy_count",
+        WarningOf("occupancy_count"),
+        CriticalOf("occupancy_count"),
+    ],
 )
