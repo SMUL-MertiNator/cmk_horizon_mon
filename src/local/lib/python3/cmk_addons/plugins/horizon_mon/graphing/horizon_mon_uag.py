@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_uag.py - Checkmk graphing (metrics and graphs of the UAG services)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / cmk.graphing.v1
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / cmk.graphing.v1
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/graphing/horizon_mon_uag.py

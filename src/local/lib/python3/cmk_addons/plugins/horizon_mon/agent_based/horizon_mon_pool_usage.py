@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_pool_usage.py - Checkmk agent_based check plugin (pools, hv-AllPools)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / agent_based API v2
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / agent_based API v2
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/agent_based/horizon_mon_pool_usage.py
@@ -33,6 +33,7 @@ from cmk.agent_based.v2 import (
     DiscoveryResult,
     Result,
     Service,
+    ServiceLabel,
     State,
     StringTable,
     check_levels,
@@ -106,7 +107,10 @@ def discover_horizon_mon_pool_usage(section: Mapping[str, Mapping[str, Any]]) ->
     for pool_name in section:
         if pool_name == ERROR_KEY:
             continue
-        yield Service(item=pool_name)
+        yield Service(
+            item=pool_name,
+            labels=[ServiceLabel("horizon_mon/type", "pool")],
+        )
 
 def check_horizon_mon_pool_usage(
     item: str,

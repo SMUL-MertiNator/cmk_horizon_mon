@@ -1,5 +1,5 @@
 # horizon_mon.po - German translation (gettext source)
-# Version 0.1.8 - Checkmk 2.4 / catalog "multisite"
+# Version 0.1.9 - Checkmk 2.4 / catalog "multisite"
 #
 # File:
 #   local/share/check_mk/locale/packages/horizon_mon/de/LC_MESSAGES/horizon_mon.po

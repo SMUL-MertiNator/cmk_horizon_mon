@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_allpools_usage.py - Checkmk check ruleset (hv-AllPools)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (CheckParameters)
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (CheckParameters)
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/rulesets/horizon_mon_allpools_usage.py

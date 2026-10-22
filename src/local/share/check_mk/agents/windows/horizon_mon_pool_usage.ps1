@@ -1,6 +1,6 @@
 # =============================================================================
 # horizon_mon_pool_usage.ps1 - Checkmk Windows agent plugin (PowerShell)
-# Version 0.1.8 - Omnissa Horizon REST API
+# Version 0.1.9 - Omnissa Horizon REST API
 #
 # File:
 #   local/share/check_mk/agents/windows/plugins/horizon_mon_pool_usage.ps1

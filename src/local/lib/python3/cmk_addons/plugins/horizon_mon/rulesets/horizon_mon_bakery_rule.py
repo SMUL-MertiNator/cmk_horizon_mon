@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_bakery_rule.py - Checkmk Bakery rule (web interface)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (AgentConfig)
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (AgentConfig)
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/rulesets/horizon_mon_bakery_rule.py
