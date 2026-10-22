@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+#
+# horizon_mon_bakery_rule.py - Checkmk Bakery rule (web interface)
+# Version 0.1.6 - Checkmk 2.4 / cmk.rulesets.v1 (AgentConfig)
+#
+# File:
+#   local/lib/python3/cmk_addons/plugins/horizon_mon/rulesets/horizon_mon_bakery_rule.py
+#
+# Version numbering:
+#   As of 0.1.3, all files of the extension carry the common extension
+#   version. Earlier per-file numbers belong to extension versions up to
+#   0.1.2.
+
+from cmk.rulesets.v1 import Help, Label, Message, Title
+from cmk.rulesets.v1.form_specs import (
+    CascadingSingleChoice,
+    CascadingSingleChoiceElement,
+    DefaultValue,
+    DictElement,
+    Dictionary,
+    FixedValue,
+    String,
+)
+from cmk.rulesets.v1.form_specs.validators import LengthInRange
+from cmk.rulesets.v1.rule_specs import AgentConfig, Topic
+
+def _valuespec_agent_config_horizon_mon() -> Dictionary:
+    return Dictionary(
+        title=Title("Horizon monitoring agent (Windows)"),
+        help_text=Help(
+            "Enables the distribution of the Horizon monitoring agent "
+            "plugin for this connection server."
+        ),
+        elements={
+            "deploy": DictElement(
+                parameter_form=CascadingSingleChoice(
+                    title=Title("Deploy plugin"),
+                    prefill=DefaultValue("disabled"),
+                    elements=[
+                        CascadingSingleChoiceElement(
+                            name="disabled",
+                            title=Title("Do not deploy"),
+                            parameter_form=FixedValue(
+                                value=None,
+                                label=Label(""),
+                            ),
+                        ),
+                        CascadingSingleChoiceElement(
+                            name="enabled",
+                            title=Title("Deploy"),
+                            parameter_form=Dictionary(
+                                elements={
+                                    "horizon_server": DictElement(
+                                        parameter_form=String(
+                                            title=Title(
+                                                "Horizon Connection Server (FQDN)"
+                                            ),
+                                            help_text=Help(
+                                                "Fully qualified hostname of the "
+                                                "Horizon Connection Server, e.g. "
+                                                "horizon.my-company.com"
+                                            ),
+                                            custom_validate=(
+                                                LengthInRange(
+                                                    min_value=1,
+                                                    error_msg=Message(
+                                                        "The Horizon Connection "
+                                                        "Server (FQDN) must not "
+                                                        "be empty."
+                                                    ),
+                                                ),
+                                            ),
+                                        ),
+                                        required=True,
+                                    ),
+                                    "domain": DictElement(
+                                        parameter_form=String(
+                                            title=Title(
+                                                "Active Directory domain (NetBIOS)"
+                                            ),
+                                            help_text=Help(
+                                                "NetBIOS domain name used for the "
+                                                "gMSA logon, e.g. COMPANY"
+                                            ),
+                                            custom_validate=(
+                                                LengthInRange(
+                                                    min_value=1,
+                                                    error_msg=Message(
+                                                        "The Active Directory "
+                                                        "domain must not be "
+                                                        "empty."
+                                                    ),
+                                                ),
+                                            ),
+                                        ),
+                                        required=True,
+                                    ),
+                                    "gmsa_name": DictElement(
+                                        parameter_form=String(
+                                            title=Title("gMSA account name"),
+                                            help_text=Help(
+                                                "Name of the Group Managed "
+                                                "Service Account without the "
+                                                "trailing dollar sign, e.g. "
+                                                "Horizon_Server. The dollar "
+                                                "sign is appended automatically "
+                                                "by the plugin."
+                                            ),
+                                            custom_validate=(
+                                                LengthInRange(
+                                                    min_value=1,
+                                                    error_msg=Message(
+                                                        "The gMSA account name "
+                                                        "must not be empty."
+                                                    ),
+                                                ),
+                                            ),
+                                        ),
+                                        required=True,
+                                    ),
+                                    "collect_already_used": DictElement(
+                                        parameter_form=FixedValue(
+                                            value=True,
+                                            title=Title(
+                                                "Collect machines in state "
+                                                "ALREADY_USED"
+                                            ),
+                                            label=Label("Enabled"),
+                                            help_text=Help(
+                                                "Queries the Horizon machine "
+                                                "inventory and counts the "
+                                                "machines per pool that are in "
+                                                "state ALREADY_USED. This creates "
+                                                "the service hv-AlreadyUsed. In a "
+                                                "healthy environment the count "
+                                                "is 0."
+                                            ),
+                                        ),
+                                        required=False,
+                                    ),
+                                    "collect_unreachable": DictElement(
+                                        parameter_form=FixedValue(
+                                            value=True,
+                                            title=Title(
+                                                "Collect machines in state "
+                                                "AGENT_UNREACHABLE"
+                                            ),
+                                            label=Label("Enabled"),
+                                            help_text=Help(
+                                                "Queries the Horizon machine "
+                                                "inventory and counts the "
+                                                "machines per pool that are in "
+                                                "state AGENT_UNREACHABLE. This "
+                                                "creates the service "
+                                                "hv-AgentUnreachable. In a "
+                                                "healthy environment the count "
+                                                "is 0."
+                                            ),
+                                        ),
+                                        required=False,
+                                    ),
+                                    "uag": DictElement(
+                                        parameter_form=Dictionary(
+                                            title=Title("Collect Unified Access Gateways (UAGs)"),
+                                            help_text=Help(
+                                                "Queries the Unified Access Gateways (UAGs) registered at the "
+                                                "Horizon Connection Server through the Horizon REST API. Only "
+                                                "UAGs that are registered at the Connection Server and visible "
+                                                "in the Horizon Console are reported. One service is created "
+                                                "per UAG. The gateway status and the number of active "
+                                                "connections are always collected; select below which "
+                                                "additional values are collected."
+                                            ),
+                                            elements={
+                                                "blast_connections": DictElement(
+                                                    parameter_form=FixedValue(
+                                                        value=True,
+                                                        title=Title("Collect Blast connections"),
+                                                        label=Label("Enabled"),
+                                                        help_text=Help(
+                                                            "Also collects the number of Blast connections per UAG."
+                                                        ),
+                                                    ),
+                                                    required=False,
+                                                ),
+                                                "pcoip_connections": DictElement(
+                                                    parameter_form=FixedValue(
+                                                        value=True,
+                                                        title=Title("Collect PCoIP connections"),
+                                                        label=Label("Enabled"),
+                                                        help_text=Help(
+                                                            "Also collects the number of PCoIP connections per UAG."
+                                                        ),
+                                                    ),
+                                                    required=False,
+                                                ),
+                                                "certificate_health": DictElement(
+                                                    parameter_form=FixedValue(
+                                                        value=True,
+                                                        title=Title("Collect gateway certificate health"),
+                                                        label=Label("Enabled"),
+                                                        help_text=Help(
+                                                            "Also collects the certificate health reported by each "
+                                                            "UAG: validity, days before expiry and the reasons why "
+                                                            "a certificate is invalid."
+                                                        ),
+                                                    ),
+                                                    required=False,
+                                                ),
+                                                "unrecognized_requests": DictElement(
+                                                    parameter_form=FixedValue(
+                                                        value=True,
+                                                        title=Title("Collect unrecognized requests"),
+                                                        label=Label("Enabled"),
+                                                        help_text=Help(
+                                                            "Also collects the counters for unrecognized Blast, "
+                                                            "PCoIP, tunnel and XML API requests per UAG. Intended "
+                                                            "for observation; no thresholds are defined for them yet."
+                                                        ),
+                                                    ),
+                                                    required=False,
+                                                ),
+                                            },
+                                        ),
+                                        required=False,
+                                    ),
+
+                                },
+                            ),
+                        ),
+                    ],
+                ),
+                required=True,
+            ),
+        },
+    )
+
+rule_spec_horizon_mon = AgentConfig(
+    title=Title("Horizon monitoring agent (Windows)"),
+    topic=Topic.WINDOWS,
+    parameter_form=_valuespec_agent_config_horizon_mon,
+    name="horizon_mon",
+)

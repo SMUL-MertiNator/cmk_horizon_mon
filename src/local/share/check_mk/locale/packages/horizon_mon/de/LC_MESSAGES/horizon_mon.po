@@ -1,0 +1,180 @@
+# horizon_mon.po - German translation (gettext source)
+# Version 0.1.6 - Checkmk 2.4 / catalog "multisite"
+#
+# File:
+#   local/share/check_mk/locale/packages/horizon_mon/de/LC_MESSAGES/horizon_mon.po
+#   Compile to multisite.mo in the same folder (only this file name is
+#   loaded): msgfmt horizon_mon.po -o multisite.mo
+#
+# Version numbering:
+#   As of 0.1.3, all files of the extension carry the common extension
+#   version. Earlier states belong to extension versions up to 0.1.2.
+
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Project-Id-Version: horizon_mon 0.1.6\n"
+
+msgid "Horizon monitoring agent (Windows)"
+msgstr "Horizon-Monitoring-Agent (Windows)"
+
+msgid "Enables the distribution of the Horizon monitoring agent plugin for this connection server."
+msgstr "Aktiviert die Verteilung des Horizon-Monitoring-Agent-Plugins für diesen Connection Server."
+
+msgid "Deploy plugin"
+msgstr "Plugin verteilen"
+
+msgid "Do not deploy"
+msgstr "Nicht verteilen"
+
+msgid "Deploy"
+msgstr "Verteilen"
+
+msgid "Horizon Connection Server (FQDN)"
+msgstr "Horizon Connection Server (FQDN)"
+
+msgid "Fully qualified hostname of the Horizon Connection Server, e.g. horizon.my-company.com"
+msgstr "Vollqualifizierter Hostname des Horizon Connection Servers, z. B. horizon.meine-firma.de"
+
+msgid "The Horizon Connection Server (FQDN) must not be empty."
+msgstr "Der Horizon Connection Server (FQDN) darf nicht leer sein."
+
+msgid "Active Directory domain (NetBIOS)"
+msgstr "Active-Directory-Domäne (NetBIOS)"
+
+msgid "The Active Directory domain must not be empty."
+msgstr "Die Active-Directory-Domäne darf nicht leer sein."
+
+msgid "gMSA account name"
+msgstr "gMSA-Kontoname"
+
+msgid "Name of the Group Managed Service Account without the trailing dollar sign, e.g. Horizon_Server. The dollar sign is appended automatically by the plugin."
+msgstr "Name des Group Managed Service Account ohne abschließendes Dollarzeichen, z. B. Horizon_Server. Das Dollarzeichen wird vom Plugin automatisch angehängt."
+
+msgid "The gMSA account name must not be empty."
+msgstr "Der gMSA-Kontoname darf nicht leer sein."
+
+msgid "Horizon AllPools thresholds"
+msgstr "Horizon-AllPools-Schwellenwerte"
+
+msgid "Configures the upper thresholds for the number of connected sessions across all Horizon pools."
+msgstr "Konfiguriert die oberen Schwellenwerte für die Anzahl der verbundenen Sitzungen über alle Horizon-Pools."
+
+msgid "Connected sessions"
+msgstr "Verbundene Sitzungen"
+
+msgid "Warning and critical thresholds for the total number of connected sessions. This can be linked to a concurrent connection license limit."
+msgstr "Warn- und kritische Schwellenwerte für die Gesamtzahl der verbundenen Sitzungen. Diese Werte können an das Lizenzlimit für gleichzeitige Verbindungen gekoppelt werden."
+
+msgid "Horizon AllPools connected sessions"
+msgstr "Horizon AllPools – verbundene Sitzungen"
+
+msgid "Collect machines in state ALREADY_USED"
+msgstr "Maschinen im Status ALREADY_USED erfassen"
+
+msgid "Collect machines in state AGENT_UNREACHABLE"
+msgstr "Maschinen im Status AGENT_UNREACHABLE erfassen"
+
+msgid "Enabled"
+msgstr "Aktiviert"
+
+msgid "Queries the Horizon machine inventory and counts the machines per pool that are in state AGENT_UNREACHABLE. This creates the service hv-AgentUnreachable. In a healthy environment the count is 0."
+msgstr "Fragt das Horizon-Maschineninventar ab und zählt je Pool die Maschinen im Status AGENT_UNREACHABLE. Dadurch wird der Service hv-AgentUnreachable erzeugt. In einer fehlerfreien Umgebung ist die Anzahl 0."
+
+msgid "Horizon machines in state ALREADY_USED"
+msgstr "Horizon-Maschinen im Status ALREADY_USED"
+
+msgid "Horizon machines in state AGENT_UNREACHABLE"
+msgstr "Horizon-Maschinen im Status AGENT_UNREACHABLE"
+
+msgid "Thresholds for the service hv-AlreadyUsed. The levels apply to the total number of machines in state ALREADY_USED over all pools."
+msgstr "Schwellenwerte für den Service hv-AlreadyUsed. Die Schwellen gelten für die Gesamtzahl der Maschinen im Status ALREADY_USED über alle Pools."
+
+msgid "Thresholds for the service hv-AgentUnreachable. The levels apply to the total number of machines in state AGENT_UNREACHABLE over all pools."
+msgstr "Schwellenwerte für den Service hv-AgentUnreachable. Die Schwellen gelten für die Gesamtzahl der Maschinen im Status AGENT_UNREACHABLE über alle Pools."
+
+msgid "Upper levels for affected machines (all pools)"
+msgstr "Obere Schwellenwerte für betroffene Maschinen (alle Pools)"
+
+msgid "The service changes to WARN or CRIT as soon as the total number of affected machines reaches the configured value (greater than or equal). Default: WARN at 3, CRIT at 10."
+msgstr "Der Service wechselt auf WARN beziehungsweise CRIT, sobald die Gesamtzahl der betroffenen Maschinen den eingestellten Wert erreicht (größer oder gleich). Standard: WARN ab 3, CRIT ab 10."
+
+msgid "Collect Unified Access Gateways (UAGs)"
+msgstr "Unified Access Gateways (UAGs) erfassen"
+
+msgid "Queries the Unified Access Gateways (UAGs) registered at the Horizon Connection Server through the Horizon REST API. Only UAGs that are registered at the Connection Server and visible in the Horizon Console are reported. One service is created per UAG. The gateway status and the number of active connections are always collected; select below which additional values are collected."
+msgstr "Fragt die am Horizon Connection Server registrierten Unified Access Gateways (UAGs) über die Horizon-REST-API ab. Berücksichtigt werden nur UAGs, die am Connection Server registriert und in der Horizon Console sichtbar sind. Pro UAG wird ein Service angelegt. Der Gateway-Status und die Anzahl aktiver Verbindungen werden immer erfasst; unten wählst du, welche zusätzlichen Werte erfasst werden."
+
+msgid "Collect Blast connections"
+msgstr "Blast-Verbindungen erfassen"
+
+msgid "Also collects the number of Blast connections per UAG."
+msgstr "Erfasst zusätzlich die Anzahl der Blast-Verbindungen je UAG."
+
+msgid "Collect PCoIP connections"
+msgstr "PCoIP-Verbindungen erfassen"
+
+msgid "Also collects the number of PCoIP connections per UAG."
+msgstr "Erfasst zusätzlich die Anzahl der PCoIP-Verbindungen je UAG."
+
+msgid "Collect gateway certificate health"
+msgstr "Zertifikatszustand des Gateways erfassen"
+
+msgid "Also collects the certificate health reported by each UAG: validity, days before expiry and the reasons why a certificate is invalid."
+msgstr "Erfasst zusätzlich den von jeder UAG gemeldeten Zertifikatszustand: Gültigkeit, verbleibende Tage bis zum Ablauf und die Gründe für ein ungültiges Zertifikat."
+
+msgid "Collect unrecognized requests"
+msgstr "Nicht erkannte Anfragen erfassen"
+
+msgid "Also collects the counters for unrecognized Blast, PCoIP, tunnel and XML API requests per UAG. Intended for observation; no thresholds are defined for them yet."
+msgstr "Erfasst zusätzlich die Zähler für nicht erkannte Blast-, PCoIP-, Tunnel- und XML-API-Anfragen je UAG. Zur Beobachtung gedacht; dafür sind noch keine Schwellenwerte definiert."
+
+msgid "Horizon UAG certificate"
+msgstr "Horizon-UAG-Zertifikat"
+
+msgid "Horizon Monitor"
+msgstr "Horizon-Monitor"
+
+msgid "Settings for the services hv-UAG-<name>. The remaining validity of the gateway certificate can be monitored with thresholds. A certificate reported as invalid (for example OCSPSTATUS=FAILED) results in WARN. Only OCSPSTATUS=FAILED can be ignored with the option below."
+msgstr "Einstellungen für die Services hv-UAG-<Name>. Die Restlaufzeit des Gateway-Zertifikats lässt sich mit Schwellenwerten überwachen. Ein als ungültig gemeldetes Zertifikat (zum Beispiel OCSPSTATUS=FAILED) führt zu WARN. Nur OCSPSTATUS=FAILED lässt sich mit der folgenden Option ignorieren."
+
+msgid "Remaining certificate validity"
+msgstr "Restlaufzeit des Zertifikats"
+
+msgid "The service changes to WARN or CRIT as soon as the remaining validity is at or below the configured number of days. Default: WARN at 30 days, CRIT at 7 days."
+msgstr "Der Service wechselt auf WARN beziehungsweise CRIT, sobald die Restlaufzeit die eingestellte Anzahl Tage erreicht oder unterschreitet. Standard: WARN bei 30 Tagen, CRIT bei 7 Tagen."
+
+msgid "Gateway name"
+msgstr "Gateway-Name"
+
+msgid "Ignore OCSPSTATUS=FAILED"
+msgstr "OCSPSTATUS=FAILED ignorieren"
+
+msgid "The service stays OK if the gateway reports OCSPSTATUS=FAILED"
+msgstr "Der Service bleibt OK, wenn das Gateway OCSPSTATUS=FAILED meldet"
+
+msgid "A gateway that cannot reach the OCSP responder, for example because a firewall in the DMZ blocks the connection, reports its certificate as invalid with OCSPSTATUS=FAILED. By default this results in WARN. If this option is enabled, only this reason is ignored: the service stays OK and the summary shows 'Certificate: OCSPSTATUS=FAILED'. Any other invalid reason still results in WARN. To apply the option to selected hosts or gateways only, create a separate rule that contains just this option."
+msgstr "Ein Gateway, das den OCSP-Responder nicht erreicht, zum Beispiel weil eine Firewall in der DMZ die Verbindung blockiert, meldet sein Zertifikat mit OCSPSTATUS=FAILED als ungültig. Standardmäßig führt das zu WARN. Ist diese Option aktiv, wird nur dieser Grund ignoriert: Der Service bleibt OK und die Summary zeigt 'Certificate: OCSPSTATUS=FAILED'. Jeder andere Ungültigkeitsgrund führt weiterhin zu WARN. Um die Option nur für ausgewählte Hosts oder Gateways zu setzen, lege eine eigene Regel an, die nur diese Option enthält."
+
+msgid "NetBIOS domain name used for the gMSA logon, e.g. COMPANY"
+msgstr "NetBIOS-Domänenname für die gMSA-Anmeldung, z. B. COMPANY"
+
+msgid "Queries the Horizon machine inventory and counts the machines per pool that are in state ALREADY_USED. This creates the service hv-AlreadyUsed. In a healthy environment the count is 0."
+msgstr "Fragt das Horizon-Maschineninventar ab und zählt je Pool die Maschinen im Status ALREADY_USED. Dadurch wird der Service hv-AlreadyUsed erzeugt. In einer fehlerfreien Umgebung ist die Anzahl 0."
+
+msgid "Machines"
+msgstr "Maschinen"
+
+msgid "Occupied machines"
+msgstr "Belegte Maschinen"
+
+msgid "Disconnected sessions"
+msgstr "Getrennte Sitzungen"
+
+msgid "Idle sessions"
+msgstr "Inaktive Sitzungen"
+
+msgid "Pool machines and sessions"
+msgstr "Pool-Maschinen und Sitzungen"
