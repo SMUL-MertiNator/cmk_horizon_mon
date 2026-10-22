@@ -89,7 +89,7 @@ archived_mkps/     previous MKP packages
 
 ## Status and contact
 
-Version 0.2.0, in operation on Checkmk 2.4.
+Version 0.2.0, in operation on Checkmk 2.4. and Checkmk 2.5
 
 - Maintainer: `<Thomas Merten, teIuK SMUL, thomas-merten@gmx.de>`
 - License: 
