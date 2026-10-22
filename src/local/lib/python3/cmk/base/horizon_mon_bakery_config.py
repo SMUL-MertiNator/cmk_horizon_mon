@@ -1,0 +1,1 @@
+# Placeholder File rewritten for CheckMK 2.5 use new API
