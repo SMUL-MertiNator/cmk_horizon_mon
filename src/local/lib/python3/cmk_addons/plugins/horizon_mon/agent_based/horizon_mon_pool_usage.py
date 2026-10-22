@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_pool_usage.py - Checkmk agent_based check plugin (pools, hv-AllPools)
-# Version 0.1.6 - Checkmk 2.4 / agent_based API v2
+# Version 0.1.7 - Checkmk 2.4 / agent_based API v2
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/agent_based/horizon_mon_pool_usage.py

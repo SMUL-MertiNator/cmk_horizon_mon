@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_uag.py - Checkmk agent_based check plugin
-# Version 0.1.6 - Checkmk 2.4 / agent_based API v2
+# Version 0.1.7 - Checkmk 2.4 / agent_based API v2
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/agent_based/horizon_mon_uag.py
@@ -191,7 +191,7 @@ def check_horizon_mon_uag(
     reasons = gateway["cert_reasons"]
 
     if cert_valid == "":
-        return  
+        return
 
     if cert_valid == "unknown":
         yield Result(state=State.WARN, summary="Certificate: unknown")

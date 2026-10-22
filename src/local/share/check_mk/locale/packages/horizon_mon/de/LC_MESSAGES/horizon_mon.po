@@ -1,5 +1,5 @@
 # horizon_mon.po - German translation (gettext source)
-# Version 0.1.6 - Checkmk 2.4 / catalog "multisite"
+# Version 0.1.7 - Checkmk 2.4 / catalog "multisite"
 #
 # File:
 #   local/share/check_mk/locale/packages/horizon_mon/de/LC_MESSAGES/horizon_mon.po
@@ -15,7 +15,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: de\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Project-Id-Version: horizon_mon 0.1.6\n"
+"Project-Id-Version: horizon_mon 0.1.7\n"
 
 msgid "Horizon monitoring agent (Windows)"
 msgstr "Horizon-Monitoring-Agent (Windows)"

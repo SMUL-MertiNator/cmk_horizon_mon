@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_bakery_rule.py - Checkmk Bakery rule (web interface)
-# Version 0.1.6 - Checkmk 2.4 / cmk.rulesets.v1 (AgentConfig)
+# Version 0.1.7 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (AgentConfig)
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/rulesets/horizon_mon_bakery_rule.py
@@ -11,6 +11,15 @@
 #   As of 0.1.3, all files of the extension carry the common extension
 #   version. Earlier per-file numbers belong to extension versions up to
 #   0.1.2.
+#
+# Role in the chain:
+#   Start of the chain. The keys of this rule are read by
+#   bakery/horizon_mon_bakery_config.py (key table there), which writes
+#   them as JSON into horizon_mon_pool_usage.cfg for the PowerShell plugin.
+#
+# Texts:
+#   Titles, help texts and error messages are English. The German texts are
+#   in the .po file; each msgid must match the joined string here exactly.
 
 from cmk.rulesets.v1 import Help, Label, Message, Title
 from cmk.rulesets.v1.form_specs import (
@@ -25,6 +34,7 @@ from cmk.rulesets.v1.form_specs import (
 from cmk.rulesets.v1.form_specs.validators import LengthInRange
 from cmk.rulesets.v1.rule_specs import AgentConfig, Topic
 
+
 def _valuespec_agent_config_horizon_mon() -> Dictionary:
     return Dictionary(
         title=Title("Horizon monitoring agent (Windows)"),
@@ -33,7 +43,9 @@ def _valuespec_agent_config_horizon_mon() -> Dictionary:
             "plugin for this connection server."
         ),
         elements={
-            "deploy": DictElement(
+            # The choice reaches the Bakery config as a tuple:
+            # ("disabled", None) or ("enabled", {<keys below>}).
+             "deploy": DictElement(
                 parameter_form=CascadingSingleChoice(
                     title=Title("Deploy plugin"),
                     prefill=DefaultValue("disabled"),
@@ -50,6 +62,10 @@ def _valuespec_agent_config_horizon_mon() -> Dictionary:
                             name="enabled",
                             title=Title("Deploy"),
                             parameter_form=Dictionary(
+                                # These keys are read as params["..."] in
+                                # horizon_mon_bakery_config.py. Required:
+                                # horizon_server, domain, gmsa_name. The
+                                # others exist only if enabled.
                                 elements={
                                     "horizon_server": DictElement(
                                         parameter_form=String(
@@ -117,7 +133,7 @@ def _valuespec_agent_config_horizon_mon() -> Dictionary:
                                                 ),
                                             ),
                                         ),
-                                        required=True,
+                                          required=True,
                                     ),
                                     "collect_already_used": DictElement(
                                         parameter_form=FixedValue(
@@ -160,6 +176,9 @@ def _valuespec_agent_config_horizon_mon() -> Dictionary:
                                         ),
                                         required=False,
                                     ),
+                                    # The presence of "uag" switches the UAG
+                                    # feature on (CollectUag). The sub-options
+                                    # switch the optional UAG values.
                                     "uag": DictElement(
                                         parameter_form=Dictionary(
                                             title=Title("Collect Unified Access Gateways (UAGs)"),
@@ -235,7 +254,8 @@ def _valuespec_agent_config_horizon_mon() -> Dictionary:
             ),
         },
     )
-
+# name must match register.bakery_plugin(name="horizon_mon") in the Bakery
+# config. The rule stays under the topic Windows.
 rule_spec_horizon_mon = AgentConfig(
     title=Title("Horizon monitoring agent (Windows)"),
     topic=Topic.WINDOWS,

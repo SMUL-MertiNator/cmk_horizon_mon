@@ -1,6 +1,6 @@
 # =============================================================================
 # horizon_mon_pool_usage.ps1 - Checkmk Windows agent plugin (PowerShell)
-# Version 0.1.6 - Omnissa Horizon REST API
+# Version 0.1.7 - Omnissa Horizon REST API
 #
 # File:
 #   local/share/check_mk/agents/windows/plugins/horizon_mon_pool_usage.ps1
@@ -494,15 +494,15 @@ try {
                 if ($UagCollectPcoip) { $Pcoip = $Gw.pcoip_connection_count }
 
                 if ($UagCollectCert) {
-					if ($null -ne $Cert -and $null -ne $Cert.valid) {
-						$CertValid   = $Cert.valid
-						$CertDays    = $Cert.days_before_expiry
-						$CertReasons = @($Cert.invalid_reasons) -join ','
-					}
-					else {
+                                        if ($null -ne $Cert -and $null -ne $Cert.valid) {
+                                                $CertValid   = $Cert.valid
+                                                $CertDays    = $Cert.days_before_expiry
+                                                $CertReasons = @($Cert.invalid_reasons) -join ','
+                                        }
+                                        else {
                     $CertValid = "unknown"
-					}
-				}
+                                        }
+                }
 
                 if ($UagCollectUnrec) {
                     $UnrecBlast  = $Gw.unrecognized_blast_requests_count

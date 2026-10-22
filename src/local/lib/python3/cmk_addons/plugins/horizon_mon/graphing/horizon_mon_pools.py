@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_pools.py - Checkmk graphing (metrics and graph of the pool services)
-# Version 0.1.6 - Checkmk 2.4 / cmk.graphing.v1
+# Version 0.1.7 - Checkmk 2.4 / cmk.graphing.v1
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/graphing/horizon_mon_pools.py

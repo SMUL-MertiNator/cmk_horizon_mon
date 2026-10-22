@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_machine_states_rules.py - Checkmk check rulesets (machine state thresholds)
-# Version 0.1.6 - Checkmk 2.4 / cmk.rulesets.v1 (CheckParameters)
+# Version 0.1.7 - Checkmk 2.4 / cmk.rulesets.v1 (CheckParameters)
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/rulesets/horizon_mon_machine_states_rules.py
@@ -22,7 +22,7 @@ from cmk.rulesets.v1.form_specs import (
     SimpleLevels,
 )
 from cmk.rulesets.v1.form_specs.validators import NumberInRange
-from cmk.rulesets.v1.rule_specs import CheckParameters, HostCondition, CustomTopic
+from cmk.rulesets.v1.rule_specs import CheckParameters, CustomTopic, HostCondition
 
 
 def _levels_form() -> Dictionary:
@@ -82,7 +82,7 @@ rule_spec_horizon_mon_already_used = CheckParameters(
 rule_spec_horizon_mon_unreachable = CheckParameters(
     name="horizon_mon_unreachable",
     title=Title("Horizon machines in state AGENT_UNREACHABLE"),
-    topic=CustomTopic("Horizon Monitor"),
+    topic=CustomTopic(Title("Horizon Monitor")),
     parameter_form=_form_unreachable,
     condition=HostCondition(),
 )
