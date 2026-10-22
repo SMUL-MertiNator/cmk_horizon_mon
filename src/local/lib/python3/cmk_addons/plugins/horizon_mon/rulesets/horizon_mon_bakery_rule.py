@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_bakery_rule.py - Checkmk Bakery rule (web interface)
-# Version 0.1.7 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (AgentConfig)
+# Version 0.1.8 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (AgentConfig)
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/rulesets/horizon_mon_bakery_rule.py
@@ -45,12 +45,14 @@ def _valuespec_agent_config_horizon_mon() -> Dictionary:
         elements={
             # The choice reaches the Bakery config as a tuple:
             # ("disabled", None) or ("enabled", {<keys below>}).
-             "deploy": DictElement(
+            "deploy": DictElement(
                 parameter_form=CascadingSingleChoice(
                     title=Title("Deploy plugin"),
                     prefill=DefaultValue("disabled"),
                     elements=[
                         CascadingSingleChoiceElement(
+                            # ("disabled", None): FixedValue(None) carries no
+                            # data and the Bakery config delivers nothing.
                             name="disabled",
                             title=Title("Do not deploy"),
                             parameter_form=FixedValue(
@@ -67,6 +69,9 @@ def _valuespec_agent_config_horizon_mon() -> Dictionary:
                                 # horizon_server, domain, gmsa_name. The
                                 # others exist only if enabled.
                                 elements={
+                                    # The three required strings are checked
+                                    # for "not empty" (LengthInRange), so the
+                                    # .cfg never holds an empty value.
                                     "horizon_server": DictElement(
                                         parameter_form=String(
                                             title=Title(
@@ -135,6 +140,10 @@ def _valuespec_agent_config_horizon_mon() -> Dictionary:
                                         ),
                                           required=True,
                                     ),
+                                    # Optional switches: FixedValue(True)
+                                    # with required=False. The key exists only
+                                    # if the option is added to the rule, so
+                                    # the Bakery config tests "key in params".
                                     "collect_already_used": DictElement(
                                         parameter_form=FixedValue(
                                             value=True,

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_bakery_config.py - Checkmk Bakery configuration (agent deployment)
-# Version 0.1.7 - Checkmk 2.4 and 2.5 / Bakery API v1 (classic path)
+# Version 0.1.8 - Checkmk 2.4 and 2.5 / Bakery API v1 (classic path)
 #
 # File:
 #   local/lib/python3/cmk/base/cee/plugins/bakery/horizon_mon_bakery_config.py

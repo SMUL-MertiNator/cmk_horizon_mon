@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_pools.py - Checkmk graphing (metrics and graph of the pool services)
-# Version 0.1.7 - Checkmk 2.4 / cmk.graphing.v1
+# Version 0.1.8 - Checkmk 2.4 and 2.5 / cmk.graphing.v1
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/graphing/horizon_mon_pools.py
@@ -35,9 +35,13 @@
 from cmk.graphing.v1 import Title
 from cmk.graphing.v1.graphs import Graph
 from cmk.graphing.v1.metrics import Color, DecimalNotation, Metric, Unit
-
+# Plain number without unit text, shared by all metrics of this file.
 UNIT_COUNT = Unit(DecimalNotation(""))
-
+# Each metric name must equal the metric_name in
+# agent_based/horizon_mon_pool_usage.py (check_levels calls of the pool
+# service and of hv-AllPools). A name that differs there gets no title,
+# unit or color from this file. The colors are fixed so that every line
+# looks the same in every graph.
 metric_num_machines = Metric(
     name="num_machines",
     title=Title("Machines"),
@@ -72,7 +76,10 @@ metric_num_idle_sessions = Metric(
     unit=UNIT_COUNT,
     color=Color.YELLOW,
 )
-
+# One graph for all five values on one scale. The lines are drawn in the
+# order given: machines, occupied machines, then the three session counts.
+# The graph is used by the pool services and by hv-AllPools because they
+# write the same metric names.
 graph_horizon_pool_overview = Graph(
     name="horizon_pool_overview",
     title=Title("Pool machines and sessions"),

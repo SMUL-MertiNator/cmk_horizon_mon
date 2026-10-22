@@ -1,11 +1,15 @@
 # =============================================================================
 # horizon_mon_pool_usage.ps1 - Checkmk Windows agent plugin (PowerShell)
-# Version 0.1.7 - Omnissa Horizon REST API
+# Version 0.1.8 - Omnissa Horizon REST API
 #
 # File:
 #   local/share/check_mk/agents/windows/plugins/horizon_mon_pool_usage.ps1
 #
 # Tested with:
+# Requires (on the Windows host):
+#   PowerShell module "GMSACredential" (provides Get-GMSACredential).
+#   It must be usable by the account that runs the agent.
+#
 #   Omnissa Horizon 25.03 (minimum version tested). Whether the REST API
 #   versions listed below are also available in earlier Horizon releases
 #   has not been verified.
@@ -20,6 +24,13 @@
 # Configuration:
 #   horizon_mon_pool_usage.cfg (JSON, read from $env:MK_CONFDIR, created by
 #   the Bakery)
+# Get-GMSACredential is not part of this extension. It comes from the
+# PowerShell module "GMSACredential". The module must be installed on
+# this Windows host and be found in the module path of the account
+# that runs the agent (for example the system module directory under
+# System32). The Bakery does not deliver it. Without it the call
+# fails and the outer catch writes the PowerShell error text as
+# ERROR|<text> into the pool section.
 #
 # Sections:
 #   horizon_mon_pool_usage, horizon_mon_already_used,
@@ -30,6 +41,18 @@
 #   version. Earlier per-file numbers (0.1.3 to 0.5.x) belong to extension
 #   versions up to 0.1.2. References such as "v0.1.3" or "0.5.0" in the
 #   code refer to that old numbering.
+#
+# Role in the chain:
+#   Delivered by bakery/horizon_mon_bakery_config.py together with the
+#   .cfg (JSON). This plugin reads the .cfg, queries the Horizon REST API
+#   and writes the sections listed above. agent_based/*.py parse them;
+#   section names and column order must match the parsers.
+#
+# Errors:
+#   A failure is written as one line "ERROR|<text>" into the affected
+#   section. The check plugins show it as UNKNOWN with that text. Errors
+#   before the pool output (config, login, pools, metrics) go into the
+#   pool section; the optional sections report their own errors.
 # =============================================================================
 
 $ErrorActionPreference = "Stop"
@@ -50,6 +73,10 @@ $NoPoolName        = "(no pool)"    # collective name for machines without a poo
 $ConfigFileName = "horizon_mon_pool_usage.cfg"
 $ConfigPath     = Join-Path $env:MK_CONFDIR $ConfigFileName
 
+# The .cfg is JSON, written by the Bakery config. $Config.<Key> uses the
+# JSON keys from the key table in bakery/horizon_mon_bakery_config.py.
+# A config error is reported in the pool section only. The plugin then
+# stops (exit 1) and writes no other section.
 if (-not (Test-Path $ConfigPath)) {
     Write-Host "<<<horizon_mon_pool_usage:sep(124)>>>"
     Write-Host "ERROR|Configuration file not found: $ConfigPath. Check whether the Bakery rule 'Horizon monitoring agent (Windows)' is active for this host."
@@ -69,6 +96,8 @@ $HorizonServer = $Config.HorizonServer
 $Domain        = $Config.Domain
 $GMSAName      = $Config.GMSAName
 
+# The three required keys. The Bakery rule already rejects empty values;
+# this check covers a hand-edited or damaged .cfg.
 if ([string]::IsNullOrWhiteSpace($HorizonServer) -or
     [string]::IsNullOrWhiteSpace($Domain) -or
     [string]::IsNullOrWhiteSpace($GMSAName)) {
@@ -404,6 +433,11 @@ try {
     # -------------------------------------------------------------------------
     # Checkmk output: Optional Feature
     # -------------------------------------------------------------------------
+    #
+    # One section per state. The section name must equal the
+    # AgentSection name in agent_based/horizon_mon_machine_states.py
+    # (one parser serves both). Columns as read by the parser:
+    # pool | count | machine names (comma-separated).
     if ($CollectAlreadyUsed -or $CollectUnreachable) {
         try {
             $Machines = @(Get-HorizonMachineList `
@@ -449,8 +483,11 @@ try {
             }
         }
         catch {
-            $ErrText = ($_.Exception.Message -replace '[\r\n\|]+', ' ')
+            # Cleaned for the pipe format (CR, LF and | replaced). The same
+            # text goes into every enabled machine section; the check shows
+            # it as UNKNOWN "Horizon API error: <text>".
 
+            $ErrText = ($_.Exception.Message -replace '[\r\n\|]+', ' ')
             if ($CollectAlreadyUsed) {
                 Write-Host "<<<horizon_mon_already_used:sep(124)>>>"
                 Write-Host "ERROR|$ErrText"
@@ -465,6 +502,10 @@ try {
     # -------------------------------------------------------------------------
     # Checkmk output: optional UAG section
     # -------------------------------------------------------------------------
+    #
+    # The sub-switches ($UagCollect*) only decide which values are filled
+    # in. A switched-off value is written as an empty field and never left
+    # out, so the column order stays fixed.
     if ($CollectUag) {
         $UagLines = New-Object System.Collections.Generic.List[string]
 
@@ -494,14 +535,18 @@ try {
                 if ($UagCollectPcoip) { $Pcoip = $Gw.pcoip_connection_count }
 
                 if ($UagCollectCert) {
-                                        if ($null -ne $Cert -and $null -ne $Cert.valid) {
-                                                $CertValid   = $Cert.valid
-                                                $CertDays    = $Cert.days_before_expiry
-                                                $CertReasons = @($Cert.invalid_reasons) -join ','
-                                        }
-                                        else {
-                    $CertValid = "unknown"
-                                        }
+                    # days_before_expiry can be missing (observed with
+                    # OCSPSTATUS=FAILED). The field then stays empty and no
+                    # certificate metric is written. Without any health
+                    # object, cert_valid is set to "unknown".
+                    if ($null -ne $Cert -and $null -ne $Cert.valid) {
+                        $CertValid   = $Cert.valid
+                        $CertDays    = $Cert.days_before_expiry
+                        $CertReasons = @($Cert.invalid_reasons) -join ','
+                    }
+                    else {
+                        $CertValid = "unknown"
+                    }
                 }
 
                 if ($UagCollectUnrec) {
@@ -510,7 +555,9 @@ try {
                     $UnrecTunnel = $Gw.unrecognized_tunnel_requests_count
                     $UnrecXmlapi = $Gw.unrecognized_xmlapi_requests_count
                 }
-
+                # Column order: must equal the header line written below and
+                # the column list in agent_based/horizon_mon_uag.py (17
+                # columns). Change all three together.
                 $Fields = @(
                     $Gw.name, $Gw.status,
                     $Details.type, $Details.address, $Details.version, $Details.internal,
@@ -521,18 +568,27 @@ try {
                 )
                 $UagLines.Add((($Fields | ForEach-Object { ConvertTo-UagField $_ }) -join '|'))
             }
-
+            # Written after the loop on purpose: an error inside the loop
+            # must not leave a half section (see catch).
             Write-Host "<<<horizon_mon_uag:sep(124)>>>"
             Write-Host "name|status|type|address|version|internal|active|blast|pcoip|cert_valid|cert_days|cert_reasons|unrec_blast|unrec_pcoip|unrec_tunnel|unrec_xmlapi|last_updated"
             foreach ($Line in $UagLines) { Write-Host $Line }
         }
         catch {
+            # Only the UAG section gets the error; the other sections are
+            # not affected.
             Write-Host "<<<horizon_mon_uag:sep(124)>>>"
             Write-Host ("ERROR|" + (ConvertTo-UagField $_.Exception.Message))
         }
     }
 }
+# Everything before the pool output ends here (login, credential, pools
+# API, metrics API). The text goes into the pool section; pool_usage.py
+# shows it as UNKNOWN in hv-AllPools and in the pool services.
 catch {
+    # Column order: must equal the column list in
+    # agent_based/horizon_mon_pool_usage.py (7 columns). A metric that the
+    # API does not deliver is written as an empty field.
     Write-Host "<<<horizon_mon_pool_usage:sep(124)>>>"
     Write-Host "ERROR|$($_.Exception.Message)"
 }
@@ -540,6 +596,8 @@ finally {
     # -------------------------------------------------------------------------
     # Logout
     # -------------------------------------------------------------------------
+    # Runs after success and after errors. Logout only if the login
+    # succeeded (tokens are set).
     if ($AccessToken -and $RefreshToken -and $Headers) {
         try {
             $LogoutBody = @{
