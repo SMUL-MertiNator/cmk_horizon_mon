@@ -4,7 +4,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_bakery_config.py - Checkmk Bakery configuration (agent deployment)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / Bakery API v1 (classic path)
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / Bakery API v1 (classic path)
 #
 # File:
 #   local/lib/python3/cmk/base/cee/plugins/bakery/horizon_mon_bakery_config.py
@@ -115,7 +115,7 @@ register.bakery_plugin(
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_machine_states.py - Checkmk agent_based check plugin (machine states)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / agent_based API v2
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / agent_based API v2
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/agent_based/horizon_mon_machine_states.py
@@ -332,7 +332,7 @@ check_plugin_horizon_mon_unreachable = CheckPlugin(
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_pool_usage.py - Checkmk agent_based check plugin (pools, hv-AllPools)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / agent_based API v2
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / agent_based API v2
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/agent_based/horizon_mon_pool_usage.py
@@ -610,7 +610,7 @@ check_plugin_horizon_mon_allpools = CheckPlugin(
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_uag.py - Checkmk agent_based check plugin
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / agent_based API v2
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / agent_based API v2
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/agent_based/horizon_mon_uag.py
@@ -973,7 +973,7 @@ check_plugin_horizon_mon_uag = CheckPlugin(
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_allpools_usage.py - Checkmk check ruleset (hv-AllPools)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (CheckParameters)
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (CheckParameters)
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/rulesets/horizon_mon_allpools_usage.py
@@ -1058,7 +1058,7 @@ rule_spec_horizon_mon_allpools = CheckParameters(
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_bakery_rule.py - Checkmk Bakery rule (web interface)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (AgentConfig)
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (AgentConfig)
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/rulesets/horizon_mon_bakery_rule.py
@@ -1336,7 +1336,7 @@ rule_spec_horizon_mon = AgentConfig(
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_machine_states_rules.py - Checkmk check rulesets (machine state thresholds)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (CheckParameters)
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (CheckParameters)
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/rulesets/horizon_mon_machine_states_rules.py
@@ -1443,7 +1443,7 @@ rule_spec_horizon_mon_unreachable = CheckParameters(
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_uag_rule.py - Checkmk check ruleset (UAG certificate, OCSP exception)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (CheckParameters)
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / cmk.rulesets.v1 (CheckParameters)
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/rulesets/horizon_mon_uag_rule.py
@@ -1557,7 +1557,7 @@ rule_spec_horizon_mon_uag = CheckParameters(
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_pools.py - Checkmk graphing (metrics and graph of the pool services)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / cmk.graphing.v1
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / cmk.graphing.v1
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/graphing/horizon_mon_pools.py
@@ -1654,7 +1654,7 @@ graph_horizon_pool_overview = Graph(
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_uag.py - Checkmk graphing (metrics and graphs of the UAG services)
-# Version 0.1.8 - Checkmk 2.4 and 2.5 / cmk.graphing.v1
+# Version 0.1.9 - Checkmk 2.4 and 2.5 / cmk.graphing.v1
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/graphing/horizon_mon_uag.py
@@ -1779,7 +1779,7 @@ graph_horizon_uag_unrecognized = Graph(
 ```powershell
 # =============================================================================
 # horizon_mon_pool_usage.ps1 - Checkmk Windows agent plugin (PowerShell)
-# Version 0.1.8 - Omnissa Horizon REST API
+# Version 0.1.9 - Omnissa Horizon REST API
 #
 # File:
 #   local/share/check_mk/agents/windows/plugins/horizon_mon_pool_usage.ps1
@@ -2411,7 +2411,7 @@ finally {
 ===== local/share/check_mk/locale/packages/horizon_mon/de/LC_MESSAGES/horizon_mon.po =====
 ```text
 # horizon_mon.po - German translation (gettext source)
-# Version 0.1.8 - Checkmk 2.4 / catalog "multisite"
+# Version 0.1.9 - Checkmk 2.4 / catalog "multisite"
 #
 # File:
 #   local/share/check_mk/locale/packages/horizon_mon/de/LC_MESSAGES/horizon_mon.po
@@ -2591,4 +2591,3 @@ msgstr "Inaktive Sitzungen"
 msgid "Pool machines and sessions"
 msgstr "Pool-Maschinen und Sitzungen"
 ```
-
