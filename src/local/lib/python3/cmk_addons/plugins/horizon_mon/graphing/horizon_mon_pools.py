@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 # horizon_mon_pools.py - Checkmk graphing (metrics and graph of the pool services)
-# Version 0.1.9 - Checkmk 2.4 and 2.5 / cmk.graphing.v1
+# Version 0.2.0 - Checkmk 2.4 and 2.5 / cmk.graphing.v1
 #
 # File:
 #   local/lib/python3/cmk_addons/plugins/horizon_mon/graphing/horizon_mon_pools.py
@@ -34,7 +34,7 @@
 
 from cmk.graphing.v1 import Title
 from cmk.graphing.v1.graphs import Graph
-from cmk.graphing.v1.metrics import Color, DecimalNotation, Metric, Unit
+from cmk.graphing.v1.metrics import Color, DecimalNotation, Metric, Unit, CriticalOf, WarningOf
 # Plain number without unit text, shared by all metrics of this file.
 UNIT_COUNT = Unit(DecimalNotation(""))
 # Each metric name must equal the metric_name in
@@ -89,5 +89,15 @@ graph_horizon_pool_overview = Graph(
         "num_connected_sessions",
         "num_idle_sessions",
         "num_disconnected_sessions",
+    ],
+)
+
+graph_horizon_allpools_occupancy = Graph(
+    name="horizon_allpools_occupancy",
+    title=Title("Occupied machines with thresholds"),
+    simple_lines=[
+        "occupancy_count",
+        WarningOf("occupancy_count"),
+        CriticalOf("occupancy_count"),
     ],
 )
