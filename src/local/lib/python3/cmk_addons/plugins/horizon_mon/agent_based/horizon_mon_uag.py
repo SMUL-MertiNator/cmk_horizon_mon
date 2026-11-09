@@ -60,8 +60,8 @@ COLUMNS = (
 # Default levels for the remaining certificate validity in days (WARN at
 # or below 30, CRIT at or below 7). Same values as the prefill in
 # rulesets/horizon_mon_uag_rule.py.
-CERT_WARN_DAYS = 30.0
-CERT_CRIT_DAYS = 7.0
+CERT_WARN_DAYS = 30
+CERT_CRIT_DAYS = 7
 # Reason text of the API that the rule option ignore_ocsp_failed removes
 # (architecture, chapter 6.4). Each reason is compared in upper case, so
 # the case does not matter; the text itself must match exactly.
