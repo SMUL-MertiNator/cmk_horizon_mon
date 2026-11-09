@@ -187,7 +187,6 @@ def discover_horizon_mon_allpools(section: Mapping[str, Mapping[str, Any]]) -> D
         yield Service()
 
 def check_horizon_mon_allpools(
-    params: Mapping[str, Any],
     section: Mapping[str, Mapping[str, Any]],
 ) -> CheckResult:
     # Pools without the reserved error key. An error line only decides the
@@ -204,8 +203,7 @@ def check_horizon_mon_allpools(
         return
     # Five totals, one metric each. The metric names are the ones defined
     # in graphing/horizon_mon_pools.py and are the same as in the
-    # hv-<PoolName> services. Only the connected sessions have levels
-    # (rule horizon_mon_allpools); the other four have none.
+    # hv-<PoolName> services. None of them has levels.
     total_pools = len(pools)
     enabled_pools = sum(1 for pool in pools.values() if pool["enabled"])
     disabled_pools = total_pools - enabled_pools
@@ -239,7 +237,6 @@ def check_horizon_mon_allpools(
     yield from check_levels(
         total_occupancy,
         metric_name="occupancy_count",
-        levels_upper=params["levels_occupancy_count"],
         label="Occupied machines total",
         render_func=lambda v: str(int(v)),
     )
@@ -255,19 +252,12 @@ def check_horizon_mon_allpools(
         label="Idle sessions total",
         render_func=lambda v: str(int(v)),
     )
-# Same section as the plugin above, one service per host. The key
-# levels_num_connected_sessions must equal the key in
-# rulesets/horizon_mon_allpools_usage.py, and check_ruleset_name must
-# equal the ruleset name there. The default (WARN 80, CRIT 100) applies
-# until a rule matches.
+# Same section as the plugin above, one service per host. hv-AllPools
+# only shows totals and metrics and has no ruleset.
 check_plugin_horizon_mon_allpools = CheckPlugin(
     name="horizon_mon_allpools",
     service_name="hv-AllPools",
     sections=["horizon_mon_pool_usage"],
     discovery_function=discover_horizon_mon_allpools,
     check_function=check_horizon_mon_allpools,
-    check_default_parameters={
-        "levels_occupancy_count": ("fixed", (80, 100)),
-    },
-    check_ruleset_name="horizon_mon_allpools",
 )
