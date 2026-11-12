@@ -61,23 +61,8 @@ msgstr "Name des Group Managed Service Account ohne abschließendes Dollarzeiche
 msgid "The gMSA account name must not be empty."
 msgstr "Der gMSA-Kontoname darf nicht leer sein."
 
-msgid "Horizon AllPools thresholds"
-msgstr "Horizon-AllPools-Schwellenwerte"
-
-msgid "Configures the upper thresholds for the number of occupied machines across all Horizon pools."
-msgstr "Konfiguriert die oberen Schwellenwerte für die Anzahl der belegten Maschinen über alle Horizon-Pools."
-
 msgid "Connected sessions"
 msgstr "Verbundene Sitzungen"
-
-msgid "Warning and critical thresholds for the total number of occupied machines over all pools. Occupied machines include connected, idle and disconnected sessions."
-msgstr "Warn- und kritische Schwellenwerte für die Gesamtzahl der belegten Maschinen über alle Pools. Belegte Maschinen umfassen verbundene, inaktive und getrennte Sitzungen."
-
-msgid "Horizon AllPools occupied machines"
-msgstr "Horizon AllPools – belegte Maschinen"
-
-msgid "Occupied machines with thresholds"
-msgstr "Belegte Maschinen mit Schwellenwerten"
 
 msgid "Collect machines in state ALREADY_USED"
 msgstr "Maschinen im Status ALREADY_USED erfassen"
@@ -172,6 +157,12 @@ msgstr "NetBIOS-Domänenname für die gMSA-Anmeldung, z. B. COMPANY"
 msgid "Queries the Horizon machine inventory and counts the machines per pool that are in state ALREADY_USED. This creates the service hv-AlreadyUsed. In a healthy environment the count is 0."
 msgstr "Fragt das Horizon-Maschineninventar ab und zählt je Pool die Maschinen im Status ALREADY_USED. Dadurch wird der Service hv-AlreadyUsed erzeugt. In einer fehlerfreien Umgebung ist die Anzahl 0."
 
+msgid "UAG connections"
+msgstr "UAG-Verbindungen"
+
+msgid "UAG unrecognized requests"
+msgstr "Nicht erkannte UAG-Anfragen"
+
 msgid "Machines"
 msgstr "Maschinen"
 
@@ -186,3 +177,36 @@ msgstr "Inaktive Sitzungen"
 
 msgid "Pool machines and sessions"
 msgstr "Pool-Maschinen und Sitzungen"
+
+msgid "Collect Horizon licence usage"
+msgstr "Horizon-Lizenznutzung erfassen"
+
+msgid "Queries Horizon licence usage through the REST API and creates the service hv-Licence. Configure the licence limit separately in the check parameters."
+msgstr "Fragt die Horizon-Lizenznutzung über die REST-API ab und erstellt den Service hv-Licence. Das Lizenzlimit wird separat in den Check-Parametern konfiguriert."
+
+msgid "Number of licensed concurrent connections"
+msgstr "Anzahl lizenzierter gleichzeitiger Verbindungen"
+
+msgid "Warning level (percent of licence limit)"
+msgstr "Warnschwelle (Prozent des Lizenzlimits)"
+
+msgid "Current concurrent connections"
+msgstr "Aktuelle gleichzeitige Verbindungen"
+
+msgid "Horizon highest concurrent connections"
+msgstr "Horizon-Höchstwert gleichzeitiger Verbindungen"
+
+msgid "Licence warning boundary"
+msgstr "Lizenz-Warngrenze"
+
+msgid "Licence limit - critical above"
+msgstr "Lizenzlimit – kritisch bei Überschreitung"
+
+msgid "Horizon licence connections"
+msgstr "Horizon-Lizenzverbindungen"
+
+msgid "Horizon concurrent connection licences"
+msgstr "Horizon-Lizenzen für gleichzeitige Verbindungen"
+
+msgid "Horizon licence thresholds"
+msgstr "Horizon-Lizenzschwellenwerte"

@@ -185,6 +185,21 @@ def _valuespec_agent_config_horizon_mon() -> Dictionary:
                                         ),
                                         required=False,
                                     ),
+                                    # Optional licence collection. The key exists only when the
+                                    # option is enabled in the Bakery rule.
+                                    "collect_licence": DictElement(
+                                        parameter_form=FixedValue(
+                                            value=True,
+                                            title=Title("Collect Horizon licence usage"),
+                                            label=Label("Enabled"),
+                                            help_text=Help(
+                                                "Queries Horizon licence usage through the REST API "
+                                                "and creates the service hv-Licence. Configure the "
+                                                "licence limit separately in the check parameters."
+                                            ),
+                                        ),
+                                        required=False,
+                                    ),
                                     # The presence of "uag" switches the UAG
                                     # feature on (CollectUag). The sub-options
                                     # switch the optional UAG values.

@@ -26,21 +26,15 @@
 #   GET   monitor/v3/desktop-pools/metrics
 #   GET   inventory/v7/machines        (optional: AlreadyUsed, Unreachable)
 #   GET   monitor/v5/gateways          (optional: UAG)
+#   GET   monitor/v1/licenses/usage-metrics (optional: licence usage)
 #
 # Configuration:
 #   horizon_mon_pool_usage.cfg (JSON, read from $env:MK_CONFDIR, created by
 #   the Bakery)
-# Get-GMSACredential is not part of this extension. It comes from the
-# PowerShell module "GMSACredential". The module must be installed on
-# this Windows host and be found in the module path of the account
-# that runs the agent (for example the system module directory under
-# System32). The Bakery does not deliver it. Without it the call
-# fails and the outer catch writes the PowerShell error text as
-# ERROR|<text> into the pool section.
 #
 # Sections:
 #   horizon_mon_pool_usage, horizon_mon_already_used,
-#   horizon_mon_unreachable, horizon_mon_uag
+#   horizon_mon_unreachable, horizon_mon_uag, horizon_mon_licence
 #
 # Version numbering:
 #   As of 0.1.3, all files of the extension carry the common extension
@@ -115,6 +109,7 @@ if ([string]::IsNullOrWhiteSpace($HorizonServer) -or
 # Optional features. A missing key evaluates to [bool]$null = False.
 $CollectAlreadyUsed = [bool]$Config.CollectAlreadyUsed
 $CollectUnreachable = [bool]$Config.CollectUnreachable
+$CollectLicence     = [bool]$Config.CollectLicence
 
 # Optional UAG feature: main switch and four sub-options.
 $CollectUag       = [bool]$Config.CollectUag
@@ -587,6 +582,63 @@ try {
             Write-Host ("ERROR|" + (ConvertTo-UagField $_.Exception.Message))
         }
     }
+    # -------------------------------------------------------------------------
+    # Checkmk output: licence usage section
+    # -------------------------------------------------------------------------
+    #
+    # One line per usage value: metric|current|highest. The line format has no
+    # fixed column order for the values, so new keys can be added to
+    # $LicenceKeys without changing the other columns. A value that the API
+    # does not deliver is written as an empty field.
+    if ($CollectLicence) {
+        try {
+            $LicResponse = Invoke-RestMethod `
+                -Uri     "$BaseUrl/monitor/v1/licenses/usage-metrics" `
+                -Method  GET `
+                -Headers $Headers
+
+            $LicenceKeys = @(
+                'concurrent_application_sessions',
+                'concurrent_collaborative_sessions',
+                'concurrent_full_vm_sessions',
+                'concurrent_unmanaged_vm_sessions',
+                'total_collaborators',
+                'total_concurrent_connections',
+                'total_concurrent_sessions',
+                'total_named_users'
+            )
+
+            $LicCurrent = $LicResponse.current_usage
+            $LicHighest = $LicResponse.highest_usage
+            $LicLines   = New-Object System.Collections.Generic.List[string]
+
+            foreach ($Key in $LicenceKeys) {
+                $Cur = ""; $High = ""
+                # PSObject.Properties[...] returns $null for a missing key and
+                # never throws, also not in strict mode.
+                if ($null -ne $LicCurrent -and $null -ne $LicCurrent.PSObject.Properties[$Key]) {
+                    $Cur = $LicCurrent.$Key
+                }
+                if ($null -ne $LicHighest -and $null -ne $LicHighest.PSObject.Properties[$Key]) {
+                    $High = $LicHighest.$Key
+                }
+                $LicLines.Add(((@($Key, $Cur, $High) | ForEach-Object { ConvertTo-UagField $_ }) -join '|'))
+            }
+
+            # Written after the loop on purpose: an error inside the loop must
+            # not leave a half section (see catch).
+            Write-Host "<<<horizon_mon_licence:sep(124)>>>"
+            Write-Host "metric|current|highest"
+            foreach ($Line in $LicLines) { Write-Host $Line }
+        }
+        catch {
+            # Only the licence section gets the error; the other sections are
+            # not affected.
+            Write-Host "<<<horizon_mon_licence:sep(124)>>>"
+            Write-Host ("ERROR|" + (ConvertTo-UagField $_.Exception.Message))
+        }
+    }
+
 }
 # Everything before the pool output ends here (login, credential, pools
 # API, metrics API). The text goes into the pool section; pool_usage.py

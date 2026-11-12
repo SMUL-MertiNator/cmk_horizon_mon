@@ -1,3 +1,22 @@
+v0.2.1 - Licence monitoring, Change
+• Added: Optional licence usage collection via GET
+/monitor/v1/licenses/usage-metrics and the hv-Licence service. The
+Bakery checkbox controls the query and licence agent section.
+• Added: A host-specific licence rule for concurrent connection limit
+and warning percentage. With a limit, warning defaults to 90%; CRIT
+applies only above the limit. Without a limit no threshold is applied.
+• Added: Current and highest values for eight usage metrics; zero is
+retained, missing values are not converted to zero. Missing current
+values cause UNKNOWN; missing highest values are reported unavailable.
+• Added: Licence connections graph combining current usage, Horizon
+highest usage, warning boundary and configured limit when available.
+• Changed: Removed the hv-AllPools occupancy threshold ruleset and
+threshold graph; pool totals and the combined pool graph remain.
+Existing AllPools rules do not migrate into the licence rule.
+• Translation: Licence and UAG graph texts updated; obsolete AllPools
+threshold translations removed and the catalogue compiled.
+• Documentation: Architecture and rollout checklist updated for 0.2.1.
+
 v0.2.0 - Change, Fix
 • AllPools thresholds: the levels of hv-AllPools now apply to the
 occupied machines (occupancy_count) instead of the connected sessions

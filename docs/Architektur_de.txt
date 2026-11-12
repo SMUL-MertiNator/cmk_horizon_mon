@@ -1,16 +1,16 @@
 # HORIZON_MON - ARCHITEKTUR
-# Version 0.2.0 - gilt für Checkmk 2.4 und 2.5
+# Version 0.2.1 - gilt für Checkmk 2.4 und 2.5
 #
 # File:
-# Architektur_0.2.0_de.txt
-# (englische Fassung: Architecture_0.2.0_en.txt)
+# Architektur_0.2.1_de.txt
+# (englische Fassung: Architecture_0.2.1_en.txt)
 #
 # Version numbering:
 # As of 0.1.3, all files of the extension carry the common extension
 # version. The document version equals the extension version.
 #
 # Grundlage:
-# Code-Stand horizon_mon_0.2.0_all.md. Dieses Dokument ersetzt
+# Code-Stand horizon_mon_0.2.1_all.md. Dieses Dokument ersetzt
 # Architektur.txt und architektur.txt.
 =======================================================================
 1. ÜBERSICHT
@@ -25,14 +25,15 @@ Alle Pools zusammen          hv-AllPools          Summen-Service
 Maschinen ALREADY_USED       hv-AlreadyUsed       optional
 Maschinen AGENT_UNREACHABLE  hv-AgentUnreachable  optional
 Unified Access Gateways      hv-UAG-<Name>        optional, je UAG einer
+Lizenznutzung                hv-Licence           optional
 Die Erweiterung besteht aus:
 1. Bakery-Konfiguration   (Bakery API v1, klassischer Pfad)
 2. Bakery-Regel           (Weboberfläche, Rulesets API v1)
 3. Windows-PowerShell-Agent-Plugin
-4. Drei Check-Plugins     (agent_based API v2): Pools, Maschinen-
-status, UAG
+4. Vier Check-Plugins     (agent_based API v2): Pools, Maschinen-
+status, UAG und Lizenz
 5. Vier Check-Rulesets    (Rulesets API v1)
-6. Graphing               (Graphing API v1): Pools und UAG
+6. Graphing               (Graphing API v1): Pools, UAG und Lizenz
 7. Deutsche Übersetzung   (.po, kompiliert zu multisite.mo)
 Getestete Mindestversion: Omnissa Horizon 25.03. Ob die verwendeten
 REST-API-Versionen auch in früheren Horizon-Releases verfügbar sind,
@@ -72,16 +73,18 @@ Auf dem Checkmk-Server:
 |       |       horizon_mon_pool_usage.py
 |       |       horizon_mon_machine_states.py
 |       |       horizon_mon_uag.py
+|       |       horizon_mon_licence.py
 |       |
 |       +-- rulesets/
 |       |       horizon_mon_bakery_rule.py
-|       |       horizon_mon_allpools_usage.py
+|       |       horizon_mon_licence.py
 |       |       horizon_mon_machine_states_rules.py
 |       |       horizon_mon_uag_rule.py
 |       |
 |       +-- graphing/
 |               horizon_mon_pools.py
 |               horizon_mon_uag.py
+|               horizon_mon_licence.py
 |
 +-- share/check_mk/
     |
@@ -152,82 +155,38 @@ Service: hv-UAG-<Name> (Item = Gateway-Name)
 Details: siehe Kapitel 6.3 und 6.4.
 
 ## 3.7 Check-Rulesets
-Ordner: .../rulesets/
-Alle vier Check-Rulesets liegen im Topic "Horizon Monitor" (deutsche
-Oberfläche: "Horizon-Monitor"). Die Bakery-Regel liegt im Topic
-Windows.
-Datei                          Ruleset-Name             Topic
-horizon_mon_allpools_usage.py  horizon_mon_allpools     Horizon Monitor
-horizon_mon_machine_states_rules.py
-                               horizon_mon_already_used Horizon Monitor
-                               horizon_mon_unreachable  Horizon Monitor
-horizon_mon_uag_rule.py        horizon_mon_uag          Horizon Monitor
-Schlüssel und Bedingung der Rulesets:
-* horizon_mon_allpools: Schlüssel levels_occupancy_count (obere
-Schwellen für die belegten Maschinen, Standard WARN 80 / CRIT 100).
-Titel: "Horizon AllPools occupied machines". Bedingung: nur Host.
-_migrate_allpools übernimmt den Wert bestehender Regeln mit dem alten
-Schlüssel (Kapitel 8.8).
-* horizon_mon_already_used, horizon_mon_unreachable: Schlüssel levels
-(obere Schwellen für die Summe über alle Pools, Standard WARN 3 /
-CRIT 10, Werte ab 0). Bedingung: nur Host.
-* horizon_mon_uag: Schlüssel cert_levels (untere Schwellen in Tagen,
-Standard WARN 30 / CRIT 7; "keine Schwellen" wählbar) und
-ignore_ocsp_failed (Schalter). Bedingung: Host und Item "Gateway
-name".
-Die Standardwerte stehen im Check-Plugin und gelten, bis eine Regel
-greift. Die Vorbelegung im Formular hat dieselben Werte. Ausnahme:
-ignore_ocsp_failed hat im Check-Plugin keinen Standardwert; ohne Regel
-gilt "nicht ignorieren" (WARN). Die Parameter des UAG-Rulesets sind ein
-Dictionary: treffende Regeln werden je Schlüssel zusammengeführt, die
-erste Regel gewinnt je Schlüssel. Eine Regel, die nur
-ignore_ocsp_failed enthält, lässt die Schwellen auf dem Standard.
-Für die einzelnen Pool-Services hv-<Poolname> gibt es bewusst kein
-Ruleset.
+Ordner: .../rulesets/. Die vier Check-Rulesets liegen im Topic
+Horizon Monitor; die Bakery-Regel liegt im Topic Windows.
+* horizon_mon_machine_states_rules.py: horizon_mon_already_used und
+  horizon_mon_unreachable; Schlüssel levels, Standard WARN 3 / CRIT 10.
+* horizon_mon_uag_rule.py: horizon_mon_uag; cert_levels (Standard
+  WARN 30 / CRIT 7 Tage) und ignore_ocsp_failed. Regeln werden je
+  Schlüssel zusammengeführt; ohne Ausnahme wird OCSP FAILED nicht ignoriert.
+* horizon_mon_licence.py: horizon_mon_licence; license_count und
+  warn_percent. Ohne konfiguriertes Lizenzlimit keine Schwellenbewertung;
+  Standard-Warnanteil 90 %, wenn nicht angegeben.
+Für hv-AllPools und einzelne Pool-Services gibt es kein Check-Ruleset.
 
 ## 3.8 Graphing
-Ordner: .../graphing/
-Datei horizon_mon_pools.py (Pool-Services und hv-AllPools):
-* 5 Metriken: num_machines, num_connected_sessions, occupancy_count,
-num_disconnected_sessions, num_idle_sessions.
-* 2 Graphen:
-  - horizon_pool_overview ("Pool machines and sessions"): fünf Linien
-    auf einer Skala, ohne Schwellenlinien (Pool-Services und
-    hv-AllPools).
-  - horizon_allpools_occupancy ("Occupied machines with thresholds"):
-    belegte Maschinen mit Warn- und Kritisch-Linie (seit 0.2.0, nur für
-    hv-AllPools).
-* Beziehung der Werte (wie von der Horizon API geliefert):
-occupancy_count = num_connected_sessions + num_idle_sessions +
-num_disconnected_sessions. Inaktive Sitzungen (idle): der Client
-ist noch verbunden, die Sitzung wird aber nicht aktiv genutzt. Die
-Horizon-Webkonsole zählt sie als "connected", die API meldet sie
-getrennt.
-* horizon_pool_overview hat bewusst keine Schwellenlinien: Mit
-WarningOf/CriticalOf zerfiel der Graph bei Services ohne Schwellen
-(hv-<Poolname>) in Einzelgraphen. Die Schwellenlinien zeigt der eigene
-Graph horizon_allpools_occupancy; er passt nur zu hv-AllPools, weil nur
-dieser Service Schwellen für occupancy_count schreibt.
-Datei horizon_mon_uag.py (UAG-Services):
-* 8 UAG-Metriken: horizon_uag_cert_days,
-horizon_uag_active_connections, horizon_uag_blast_connections,
-horizon_uag_pcoip_connections, horizon_uag_unrecognized_blast,
-horizon_uag_unrecognized_pcoip, horizon_uag_unrecognized_tunnel,
-horizon_uag_unrecognized_xmlapi.
-* 2 Graphen: horizon_uag_connections (aktive, Blast, PCoIP) und
-horizon_uag_unrecognized_requests (die vier Zähler für nicht
-erkannte Anfragen). Die Zertifikatsmetrik hat keinen eigenen
-Graph-Eintrag; Checkmk zeigt sie als Einzelgraph.
-Die Metriken der Maschinenstatus-Services (already_used_total,
-unreachable_total und je Pool <Präfix>_<Poolname>) bildet das
-Check-Plugin selbst; es gibt dafür keine Graphing-Datei (ToDo,
-Punkt 7).
+Ordner: .../graphing/.
+* horizon_mon_pools.py: fünf Metriken und der gemeinsame Graph
+  horizon_pool_overview für Pool-Services und hv-AllPools, ohne Schwellen.
+  occupancy_count = num_connected_sessions + num_idle_sessions +
+  num_disconnected_sessions, entsprechend der gelieferten API-Werte.
+* horizon_mon_uag.py: Graphen horizon_uag_connections und
+  horizon_uag_unrecognized_requests; Zertifikatsmetrik als Einzelgraph.
+* horizon_mon_licence.py: horizon_licence_connections mit aktuellen
+  Verbindungen, Horizon-Höchstwert sowie optionaler Warn- und Limitlinie.
+  Fehlt ein Höchstwert oder ein Lizenzlimit, fehlt die jeweilige Linie.
+  Horizon-Höchstwerte sind API-Werte, keine Maxima des gewählten
+  Checkmk-Zeitraums. Weitere Lizenzmetriken bleiben verfügbar; eine
+  zusätzliche Gruppierung ist für 0.2.1 nicht vorgesehen.
+Maschinenstatus-Metriken kommen aus dem Check-Plugin.
 
 ## 3.9 Übersetzung
 Datei:  local/share/check_mk/locale/packages/horizon_mon/de/LC_MESSAGES/
 horizon_mon.po
-* Katalog "multisite"; 65 Einträge (ohne Kopfeintrag); keine
-Duplikate.
+* Katalog "multisite"; nach Änderungen auf doppelte msgid prüfen.
 * Alle Titel, Hilfetexte, Labels und Meldungen der Rulesets stehen im
 Code auf Englisch. Die deutschen Texte kommen aus der .po.
 * Nach jeder Änderung der .po im selben Ordner neu kompilieren:
@@ -243,7 +202,8 @@ Nach Textänderungen im Code Anzahl und Wortlaut abgleichen.
 Versionszeile aller Dateiköpfe auf "Checkmk 2.4 and 2.5" und setzt
 auf Wunsch die Versionsnummer (--version). Standard ist ein
 Trockenlauf; geschrieben wird nur mit --apply, mit Sicherung der
-Originale außerhalb von ~/local. Gemeldet, aber nie
+Originale außerhalb von ~/local. Mit --fix-ps1-header wird auch der
+Kommentarblock des PowerShell-Plugins geordnet. Gemeldet, aber nie
 geändert werden: abweichender "File:"-Pfad, CRLF-Zeilenenden,
 Leerzeichen am Zeilenende, Version im .po-Kopf.
 =======================================================================
@@ -266,7 +226,7 @@ uag: blast_connections          UagBlastConnections       $UagCollectBlast
 uag: pcoip_connections          UagPcoipConnections       $UagCollectPcoip
 uag: certificate_health         UagCertificateHealth      $UagCollectCert
 uag: unrecognized_requests      UagUnrecognizedRequests   $UagCollectUnrec
-Mit "deploy" sind das 11 Regelschlüssel und 10 JSON-Schlüssel. Regel,
+Mit "deploy" sind das 12 Regelschlüssel und 11 JSON-Schlüssel. Regel,
 Bakery-Config, .cfg und PowerShell verwenden denselben Satz ohne
 Abweichung.
 Der Benutzername für die Horizon-Anmeldung ist GMSAName mit
@@ -275,12 +235,16 @@ wird nicht in der Regel eingegeben.
 Fehlende JSON-Schlüssel (ältere .cfg) ergeben in PowerShell False
 ([bool]$null). Die optionale Funktion bleibt dann aus.
 
+Zusätzlich: collect_licence → CollectLicence → $CollectLicence.
+Bei älteren .cfg ohne diesen Schlüssel bleibt die Erfassung aus.
+
 ## 4.2 Funktion -> Section -> Service
 Funktion (Regel)          Section                   Service
 immer                     horizon_mon_pool_usage    hv-<Poolname>,
                                                     hv-AllPools
 collect_already_used      horizon_mon_already_used  hv-AlreadyUsed
 collect_unreachable       horizon_mon_unreachable   hv-AgentUnreachable
+collect_licence           horizon_mon_licence       hv-Licence
 uag                       horizon_mon_uag           hv-UAG-<Name>
 Eine optionale Section wird nur ausgegeben, wenn ihre Funktion an ist.
 Das Vorhandensein der Section bedeutet "Funktion an". Der Service
@@ -362,7 +326,8 @@ Ein Fehler hier betrifft nur diese Section. Die UAG-Unter-
 schalter ($UagCollect*) bestimmen nur, welche Werte gefüllt werden;
 ein ausgeschalteter Wert wird als leeres Feld geschrieben, damit die
 Spaltenreihenfolge fest bleibt.
-8. In jedem Fall (finally): abmelden, danach Passwort, Tokens und
+8. Bei CollectLicence: Lizenznutzung abfragen und horizon_mon_licence ausgeben.
+9. In jedem Fall (finally): abmelden, danach Passwort, Tokens und
 Header aus dem Speicher entfernen.
 Feldbereinigung: Zeichen, die das "|"-Format stören würden (Pipe, CR,
 LF), werden in allen Textfeldern ersetzt.
@@ -404,14 +369,9 @@ Service hv-AllPools (Summe, einer je Host):
 * Summen über alle Pools. Zusammenfassung: "<n> pools (<x> enabled,
 <y> disabled)". Status OK.
 * Dieselben 5 Metriken als Summen.
-* Nur occupancy_count (belegte Maschinen: verbundene, inaktive und
-getrennte Sitzungen) hat Schwellen (Ruleset horizon_mon_allpools,
-Schlüssel levels_occupancy_count, Standard WARN 80 / CRIT 100). Vor
-0.2.0 galten die Schwellen für num_connected_sessions (Umstellung und
-Migration: Kapitel 8.8). Die verbundenen Sitzungen bleiben als
-Metrik, aber ohne Schwellen.
-* Graph horizon_allpools_occupancy: belegte Maschinen mit Warn- und
-Kritisch-Linie (Kapitel 3.8).
+* Seit 0.2.1 gibt es keine AllPools-Schwellen und keinen separaten
+  Schwellen-Graphen. Die fünf Summenmetriken und der gemeinsame
+  Pool-Graph bleiben erhalten.
 * Enthält die Section keinen Pool: UNKNOWN. Mit ERROR-Zeile lautet
 der Text "Horizon API error: <Text>", sonst "No pool data
 received". Seit 0.1.5 wird die ERROR-Zeile ausgewertet.
@@ -512,6 +472,28 @@ die Installationszeit. Ein Tausch gegen ein Zertifikat mit (fast)
 gleichem Ablaufdatum bleibt unsichtbar. Das Tracking ändert den
 Service-Status nie.
 =======================================================================
+## 6.5 Lizenznutzung: Section horizon_mon_licence
+Optional über collect_licence aktivieren, Agent neu backen und Service
+hv-Licence entdecken. Die API GET /monitor/v1/licenses/usage-metrics
+liefert current und highest_usage; pro Kennzahl schreibt PowerShell eine
+Zeile mit Name, aktuellem Wert und Höchstwert. Ein leerer Wert bedeutet
+nicht verfügbar, nicht 0. Nullwerte werden erfasst.
+Kennzahlen: total_concurrent_connections, total_named_users,
+total_concurrent_sessions, concurrent_full_vm_sessions,
+concurrent_unmanaged_vm_sessions, concurrent_application_sessions,
+concurrent_collaborative_sessions und total_collaborators.
+Fehlt ein aktueller Wert, wird der Service UNKNOWN; ein fehlender
+Höchstwert ist nicht verfügbar und erzeugt keine Metrik. API-Fehler im
+Lizenzblock werden über die Lizenz-Section gemeldet. Bei einem Fehler
+vor diesem Block kann die Lizenz-Section fehlen.
+Das Lizenzlimit wird nicht von der API geliefert. Die Check-Regel
+license_count und warn_percent bewertet nur aktuelle gleichzeitige
+Verbindungen. WARN ab 90 % (Standard), CRIT erst über dem Limit. Bei
+400: 359 OK, 360 WARN, 400 WARN, 401 CRIT. Ohne Limit keine Bewertung;
+die übrigen Werte werden unabhängig davon erfasst. Regelbasierte Warn-
+und Limitwerte werden als Zeitreihen für den Hauptgraphen ausgegeben.
+Die Horizon-API und die GUI können zeitlich abweichende Werte anzeigen.
+
 7. NAMEN, DIE ÜBEREINSTIMMEN MÜSSEN
 =======================================================================
 Bakery-Registrierung (register.bakery_plugin)  horizon_mon
@@ -522,18 +504,18 @@ Sections (PowerShell = Check-Plugin)           horizon_mon_pool_usage
                                                horizon_mon_already_used
                                                horizon_mon_unreachable
                                                horizon_mon_uag
-check_ruleset_name = Ruleset-Name (Pools)      horizon_mon_allpools
+check_ruleset_name = Ruleset-Name (Lizenz)     horizon_mon_licence
 check_ruleset_name = Ruleset-Name (Maschinen)  horizon_mon_already_used
                                                horizon_mon_unreachable
 check_ruleset_name = Ruleset-Name (UAG)        horizon_mon_uag
-Regelschlüssel Ruleset = Check-Plugin          levels_occupancy_count
+Regelschlüssel Ruleset = Check-Plugin          license_count, warn_percent
                                                levels
                                                cert_levels
                                                ignore_ocsp_failed
 Regelschlüssel / JSON-Schlüssel / Variablen    siehe Kapitel 4.1
 Spaltenreihenfolge PowerShell = Parser         Kapitel 5 und 6
 Pool-Metriknamen Check-Plugin = Graphing       num_machines, ...
-Schwellenmetrik (hv-AllPools)                  occupancy_count (Check-Plugin = Graphing)
+Lizenzmetriken Check-Plugin = Graphing          horizon_licence_...
 UAG-Metriknamen Check-Plugin = Graphing        horizon_uag_...
 Texte im Code = msgid in der .po               exakt gleich
 Überholt: Die älteren Varianten "deploy oder enabled" als einfacher
@@ -589,10 +571,8 @@ Rulesets). Weder ein Check-Plugin noch die .po prüfen auf die ERROR-
 Texte; sie werden nur angezeigt.
 
 ## 8.5 Topics der Rulesets
-Seit 0.1.6 liegen alle vier Check-Rulesets (AllPools, ALREADY_USED,
-AGENT_UNREACHABLE, UAG-Zertifikat) im Topic "Horizon Monitor". Die
-Regelnamen und bestehende Regeln sind unverändert. Die Bakery-Regel
-liegt im Topic Windows.
+Die Check-Rulesets für Maschinenstatus, UAG und Lizenz liegen im Topic
+Horizon Monitor; die Bakery-Regel liegt im Topic Windows.
 
 ## 8.6 Ladepfade
 Die Bakery-Konfiguration wird aus dem klassischen Pfad geladen
@@ -613,24 +593,12 @@ egal) sind reserviert und nicht überwachbar.
 übersprungen. Ändert sich die Feldliste nur im PowerShell-Plugin,
 verschwinden alle Gateway-Services.
 
-## 8.8 Umstellung der AllPools-Schwellen (seit 0.2.0)
-Seit 0.2.0 gelten die Schwellen von hv-AllPools für die belegten
-Maschinen (occupancy_count) statt für die verbundenen Sitzungen
-(num_connected_sessions). Standard unverändert: WARN 80 / CRIT 100.
-* Regelschlüssel: levels_num_connected_sessions heißt jetzt
-levels_occupancy_count. Titel der Regel: "Horizon AllPools occupied
-machines".
-* Migration: _migrate_allpools (rulesets/horizon_mon_allpools_usage.py)
-übernimmt den Wert bestehender Regeln mit dem alten Schlüssel. In
-rules.mk gespeicherte Regeln müssen einmal in der Weboberfläche
-gespeichert werden (oder der Schlüssel wird ersetzt), damit das
-Check-Plugin sie liest.
-* Fehler behoben: Die Seite "Parameters of this service" von
-hv-AllPools endete mit KeyError 'levels_num_connected_sessions', wenn
-eine gespeicherte Regel noch den alten Schlüssel enthielt.
-* Graph: horizon_allpools_occupancy (Kapitel 3.8).
-* Der frühere Hinweis auf eine Lizenzgrenze für gleichzeitige
-Verbindungen ist aus den Hilfetexten der Regel entfernt.
+## 8.8 Rückbau der AllPools-Schwellen (0.2.1)
+hv-AllPools hat kein eigenes Ruleset und keine Schwellen mehr. Der
+frühere Graph horizon_allpools_occupancy wurde entfernt. Die Bewertung
+von Lizenzverbindungen erfolgt separat in hv-Licence (Kapitel 6.5).
+Alte gespeicherte AllPools-Regeln gehören nicht zum neuen Ruleset;
+beim Upgrade deren Behandlung auf der jeweiligen Site prüfen.
 
 ## 8.9 Service-Label, Ansicht und Dashboard (seit 0.1.9)
 * Label: Die Discovery setzt auf jedem hv-<Poolname> das Service-Label
@@ -667,10 +635,10 @@ cmk -R
 Die Ausgabe darf keine Zeile "Error in agent based plugin" enthalten.
 9.6 Version und Plattformangabe in den Dateiköpfen (erwartet: keine
 Ausgabe)
-V=0.2.0
+V=0.2.1
 grep -LF "$V" $(find ~/local -type f -name 'horizon_mon*' -not -path '*/__pycache__/*')
 grep -L "Checkmk 2.4 and 2.5" $(find ~/local -type f \( -name 'horizon_mon*.py' -o -name 'horizon_mon*.ps1' \) -not -path '*/__pycache__/*')
-Alternativ: python3 set_platform_header.py --version 0.2.0 --check
+Alternativ: python3 set_platform_header.py --version 0.2.1 --check
 9.7 Agent-Ausgabe
 cmk -D <HOST>
 cmk -d <HOST> | grep -A20 -B2 horizon_mon
@@ -721,16 +689,10 @@ Stimmt die msgid exakt mit dem Text im Code überein?
 =======================================================================
 11. PRÜFSTAND
 =======================================================================
-* Code-Stand 0.2.0 geprüft: Python-Syntax der 10 .py-Dateien (Bakery-
-Konfiguration, 3 Check-Plugins, 4 Rulesets, 2 Graphing-Dateien),
-Laden mit cmk -R ohne Plugin-Fehler, Dateiköpfe, Schlüssel
-(Regel / Config / .cfg / PowerShell), Sections und Spalten,
-Ruleset-Namen, Metriken, 54 .po-Einträge (Code und .po abgeglichen,
-multisite.mo aus der aktuellen .po kompiliert).
-* Im Betrieb: Alle Funktionen arbeiten, aktuell keine bekannten
-Fehler. Betrieb und Ladepfade unter Checkmk 2.4 und 2.5 geprüft.
-* Nicht geprüft: Horizon-Versionen unter 25.03, Anzeige von
-Pool-Fehlern im Betrieb (Kapitel 8.3), Zertifikatsablauf bei
-Gateways mit OCSPSTATUS=FAILED in der Omnissa-Dokumentation,
-erforderliche Horizon-Rolle des gMSA-Kontos.
-* Offene Punkte: siehe ToDo_0.2.0.txt.
+* Der Export 0.2.1 wurde inhaltlich und auf Python-Syntax geprüft.
+* Laut Rückmeldung getestet: Übersetzungen und Hauptgraph, mit und ohne
+  Lizenzregel; Behandlung fehlender Werte; Bakery und Agent; Validierung
+  sowie Grenzwerte. Die weitere Graphgruppierung bleibt vorerst unverändert.
+* Checkmk-Ladepfade 2.4/2.5 und frühere Funktionen: siehe bisheriger
+  Prüfstand. Horizon-Versionen unter 25.03 wurden nicht geprüft.
+* Weitere bekannte Einschränkungen stehen in Kapitel 8.

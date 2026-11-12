@@ -1,7 +1,7 @@
 #!/bin/bash
 cd ~
 FENCE=$(printf '\140\140\140')
-OUT=/tmp/horizon_mon_0.2.0_all.md
+OUT=/tmp/horizon_mon_0.2.1_all.md
 : > "$OUT"
 for f in \
   local/lib/python3/cmk/base/cee/plugins/bakery/horizon_mon_bakery_config.py \
