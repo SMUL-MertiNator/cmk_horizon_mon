@@ -657,8 +657,7 @@ def check_horizon_mon_maintenance(params, section):
         return
     pools = section["pools"]
     total = sum(count for count, _machines in pools.values())
-
-        levels = params.get("levels", DEFAULT_LEVELS)
+    levels = params.get("levels", DEFAULT_LEVELS)
 
     if levels is None:
         # SimpleLevels option: no thresholds.
