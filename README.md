@@ -98,3 +98,7 @@ Version 0.2.0, in operation on Checkmk 2.4. and Checkmk 2.5
 Dieses Projekt steht unter der **GNU General Public License v2.0** (GPLv2). 
 
 Weitere Informationen findest du in der Datei [LICENSE](LICENSE).
+
+## AI Assistance
+
+This extension was developed with the assistance of large language models (LLMs). All generated code and documentation were reviewed, tested, and validated by the project maintainer.
