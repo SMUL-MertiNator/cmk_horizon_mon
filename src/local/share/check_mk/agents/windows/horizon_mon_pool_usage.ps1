@@ -24,7 +24,8 @@
 #   POST  /login and /logout
 #   GET   inventory/v11/desktop-pools
 #   GET   monitor/v3/desktop-pools/metrics
-#   GET   inventory/v7/machines        (optional: AlreadyUsed, Unreachable)
+#   GET   monitor/v1/machines/count-metrics (optional: machine states)
+#   GET   inventory/v7/machines        (optional: machine state details)
 #   GET   monitor/v5/gateways          (optional: UAG)
 #   GET   monitor/v1/licenses/usage-metrics (optional: licence usage)
 #
@@ -109,6 +110,7 @@ if ([string]::IsNullOrWhiteSpace($HorizonServer) -or
 # Optional features. A missing key evaluates to [bool]$null = False.
 $CollectAlreadyUsed = [bool]$Config.CollectAlreadyUsed
 $CollectUnreachable = [bool]$Config.CollectUnreachable
+$CollectMaintenance = [bool]$Config.CollectMaintenance
 $CollectLicence     = [bool]$Config.CollectLicence
 
 # Optional UAG feature: main switch and four sub-options.
@@ -439,13 +441,60 @@ try {
     # AgentSection name in agent_based/horizon_mon_machine_states.py
     # (one parser serves both). Columns as read by the parser:
     # pool | count | machine names (comma-separated).
-    if ($CollectAlreadyUsed -or $CollectUnreachable) {
+    if ($CollectAlreadyUsed -or $CollectUnreachable -or $CollectMaintenance) {
         try {
-            $Machines = @(Get-HorizonMachineList `
-                -BaseUrl  $BaseUrl `
-                -Headers  $Headers `
-                -PageSize $MachinesPageSize `
-                -MaxPages $MachinesMaxPages)
+            # Check aggregate counts for enabled states before requesting inventory.
+            $StateSpecs = @()
+            if ($CollectAlreadyUsed) { $StateSpecs += @{ State='ALREADY_USED'; Group='problem_count'; Key='already_used' } }
+            if ($CollectUnreachable) { $StateSpecs += @{ State='AGENT_UNREACHABLE'; Group='problem_count'; Key='agent_unreachable' } }
+            if ($CollectMaintenance) { $StateSpecs += @{ State='MAINTENANCE'; Group='under_construction_count'; Key='maintenance' } }
+
+            $CountMetrics = Invoke-RestMethod -Uri "$BaseUrl/monitor/v1/machines/count-metrics" -Method GET -Headers $Headers
+            if ($null -eq $CountMetrics) { throw 'Machine count-metrics API: empty response.' }
+            $StateTotals = @{}
+            foreach ($Spec in $StateSpecs) {
+                [long]$Total = 0
+                foreach ($Category in @('virtual_center_vm_counts', 'un_managed_machine_counts')) {
+                    $CategoryProp = $CountMetrics.PSObject.Properties[$Category]
+                    if ($null -eq $CategoryProp -or $null -eq $CategoryProp.Value) { throw "Machine count-metrics API: missing $Category." }
+                    $GroupProp = $CategoryProp.Value.PSObject.Properties[$Spec.Group]
+                    if ($null -eq $GroupProp -or $null -eq $GroupProp.Value) { throw "Machine count-metrics API: missing $Category.$($Spec.Group)." }
+                    $CountProp = $GroupProp.Value.PSObject.Properties[$Spec.Key]
+                    if ($null -eq $CountProp -or $null -eq $CountProp.Value) { throw "Machine count-metrics API: missing $Category.$($Spec.Group).$($Spec.Key)." }
+                    $Value = $CountProp.Value
+                    [long]$Count = 0
+                    if (($Value -isnot [int] -and $Value -isnot [long]) -or
+                        -not [long]::TryParse([string]$Value, [ref]$Count) -or $Count -lt 0) {
+                        throw "Machine count-metrics API: invalid count at $Category.$($Spec.Group).$($Spec.Key)."
+                    }
+                    if ($Count -gt ([long]::MaxValue - $Total)) { throw "Machine count-metrics API: count overflow for $($Spec.State)." }
+                    $Total += $Count
+                }
+                $StateTotals[$Spec.State] = $Total
+            }
+            $NeedsInventory = $false
+            foreach ($Spec in $StateSpecs) {
+                if ($StateTotals[$Spec.State] -gt 0) { $NeedsInventory = $true }
+            }
+            $Machines = @()
+            if ($NeedsInventory) {
+                $Machines = @(Get-HorizonMachineList `
+                    -BaseUrl $BaseUrl -Headers $Headers `
+                    -PageSize $MachinesPageSize -MaxPages $MachinesMaxPages)
+                foreach ($Machine in $Machines) {
+                    if ($null -eq $Machine -or $null -eq $Machine.PSObject.Properties[$MachineStateField] -or
+                        [string]::IsNullOrWhiteSpace([string]$Machine.$MachineStateField)) {
+                        throw "Machines API: field '$MachineStateField' is missing or empty."
+                    }
+                }
+                # Avoid publishing inconsistent results if the two snapshots differ.
+                foreach ($Spec in $StateSpecs) {
+                    $Found = @($Machines | Where-Object { ([string]$_.$MachineStateField) -ieq $Spec.State }).Count
+                    if ($Found -ne $StateTotals[$Spec.State]) {
+                        throw "Machine state $($Spec.State): count-metrics reports $($StateTotals[$Spec.State]), inventory reports $Found. States may have changed between requests."
+                    }
+                }
+            }
 
             if ($Machines.Count -gt 0 -and
                 $null -eq $Machines[0].PSObject.Properties[$MachineStateField]) {
@@ -482,6 +531,18 @@ try {
                     -MaxNames     $MaxMachineNames `
                     -NoPool       $NoPoolName
             }
+
+            if ($CollectMaintenance) {
+                Write-HorizonMachineSection `
+                    -SectionName  "horizon_mon_maintenance" `
+                    -StateValue   "MAINTENANCE" `
+                    -Machines     $Machines `
+                    -Pools        $Pools `
+                    -PoolNameById $PoolNameById `
+                    -StateField   $MachineStateField `
+                    -MaxNames     $MaxMachineNames `
+                    -NoPool       $NoPoolName
+            }
         }
         catch {
             # Cleaned for the pipe format (CR, LF and | replaced). The same
@@ -497,6 +558,11 @@ try {
                 Write-Host "<<<horizon_mon_unreachable:sep(124)>>>"
                 Write-Host "ERROR|$ErrText"
             }
+            if ($CollectMaintenance) {
+            Write-Host "<<<horizon_mon_maintenance:sep(124)>>>"
+            Write-Host "ERROR|$ErrText"
+            }
+
         }
     }
 

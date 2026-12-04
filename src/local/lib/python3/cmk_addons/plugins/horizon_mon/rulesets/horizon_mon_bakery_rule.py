@@ -185,6 +185,24 @@ def _valuespec_agent_config_horizon_mon() -> Dictionary:
                                         ),
                                         required=False,
                                     ),
+                                    "collect_maintenance": DictElement(
+                                        parameter_form=FixedValue(
+                                            value=True,
+                                            title=Title(
+                                                "Collect machines in state "
+                                                "MAINTENANCE"
+                                            ),
+                                            label=Label("Enabled"),
+                                            help_text=Help(
+                                                "Collects machines in state "
+                                                "MAINTENANCE and creates the "
+                                                "service hv-Maintenance. "
+                                                "Affected machines and their "
+                                                "pools are shown when available."
+                                            ),
+                                        ),
+                                        required=False,
+                                    ),
                                     # Optional licence collection. The key exists only when the
                                     # option is enabled in the Bakery rule.
                                     "collect_licence": DictElement(

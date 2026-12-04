@@ -94,6 +94,18 @@ msgstr "Obere Schwellenwerte für betroffene Maschinen (alle Pools)"
 msgid "The service changes to WARN or CRIT as soon as the total number of affected machines reaches the configured value (greater than or equal). Default: WARN at 3, CRIT at 10."
 msgstr "Der Service wechselt auf WARN beziehungsweise CRIT, sobald die Gesamtzahl der betroffenen Maschinen den eingestellten Wert erreicht (größer oder gleich). Standard: WARN ab 3, CRIT ab 10."
 
+msgid "Collect machines in state MAINTENANCE"
+msgstr "Maschinen im Status MAINTENANCE erfassen"
+
+msgid "Collects machines in state MAINTENANCE and creates the service hv-Maintenance. Affected machines and their pools are shown when available."
+msgstr "Erfasst Maschinen im Status MAINTENANCE und erstellt den Service hv-Maintenance. Betroffene Maschinen und ihre Pools werden angezeigt, sofern diese Informationen verfügbar sind."
+
+msgid "Horizon maintenance machines"
+msgstr "Horizon-Maschinen im Wartungsmodus"
+
+msgid "Thresholds for the service hv-Maintenance. The levels apply to the total number of machines in state MAINTENANCE over all pools."
+msgstr "Schwellenwerte für den Service hv-Maintenance. Die Schwellen gelten für die Gesamtzahl der Maschinen im Status MAINTENANCE über alle Pools."
+
 msgid "Collect Unified Access Gateways (UAGs)"
 msgstr "Unified Access Gateways (UAGs) erfassen"
 

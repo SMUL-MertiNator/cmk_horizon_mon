@@ -91,7 +91,7 @@ archived_mkps/     previous MKP packages
 
 Version 0.2.0, in operation on Checkmk 2.4. and Checkmk 2.5
 
-- Maintainer: `<Thomas Merten, teIuK SMUL, thomas-merten@gmx.de>`
+- Maintainer: `<Thomas Merten, Team IuK SMUL, thomas.merten@smul.sachsen.de>`
 - License: 
 ## Lizenz
 

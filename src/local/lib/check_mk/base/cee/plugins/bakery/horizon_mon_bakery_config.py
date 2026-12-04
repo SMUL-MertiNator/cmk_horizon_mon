@@ -64,6 +64,7 @@ def get_horizon_mon_files(conf: Dict[str, Any]) -> FileGenerator:
     #   gmsa_name                  GMSAName                  $GMSAName
     #   collect_already_used       CollectAlreadyUsed        $CollectAlreadyUsed
     #   collect_unreachable        CollectUnreachable        $CollectUnreachable
+    #   collect_maintenance        CollectMaintenance        $CollectMaintenance
     #   collect_licence            CollectLicence            $CollectLicence
     #   uag (whole block)          CollectUag                $CollectUag
     #   uag.blast_connections      UagBlastConnections       $UagCollectBlast
@@ -82,6 +83,7 @@ def get_horizon_mon_files(conf: Dict[str, Any]) -> FileGenerator:
         "GMSAName": params["gmsa_name"],
         "CollectAlreadyUsed": "collect_already_used" in params,
         "CollectUnreachable": "collect_unreachable" in params,
+        "CollectMaintenance": "collect_maintenance" in params, 
         "CollectLicence": "collect_licence" in params,
         "CollectUag": collect_uag,
         "UagBlastConnections": collect_uag and "blast_connections" in uag,
