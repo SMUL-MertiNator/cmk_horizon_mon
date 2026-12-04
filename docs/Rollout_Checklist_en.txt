@@ -1,14 +1,16 @@
 # HORIZON_MON - ROLLOUT CHECKLIST
-# Version 0.2.1 - applies to Checkmk 2.4 and 2.5
+# Version 0.2.2 - applies to Checkmk 2.4 and 2.5
 #
-# File: Rollout_Checklist_0.2.1_en.txt
+# File: Rollout_Checklist_0.2.2_en.txt
 #
 # Version numbering:
 # As of 0.1.3, all files of the extension carry the common extension
 # version. The document version equals the extension version.
 #
-# Basis: Code state horizon_mon_0.2.1_all.md and
-# Architecture_0.2.1_en.txt.
+# Basis: 0.2.1 export, confirmed 0.2.2 changes and
+# Complete 0.2.2 export verification is pending.
+#
+# Architecture_0.2.2_en.txt.
 #
 # How to use:
 # Work through the chapters in order. Mark each step: [x] done,
@@ -122,7 +124,7 @@ chapter 3.4.)
 [ ] All files carry the version of this checklist (expected: no
 output). The __pycache__ folders are left out, because compiled
 files do not contain the header:
-V=0.2.1
+V=0.2.2
 grep -LF "$V" $(find ~/local -type f -name 'horizon_mon*' \
 -not -path '*/__pycache__/*')
 [ ] All files carry the platform text (expected: no output):
@@ -130,7 +132,7 @@ grep -L "Checkmk 2.4 and 2.5" $(find ~/local -type f \
 ( -name 'horizon_mon*.py' -o -name 'horizon_mon*.ps1' \
 -o -name 'horizon_mon.po' ) -not -path '*/__pycache__/*')
 The header lines of both checks in one step:
-python3 set_platform_header.py --version 0.2.1 --check
+python3 set_platform_header.py --version 0.2.2 --check
 (exit code 0 = all header lines in order).
 3.3 Translation (reminder for every .po change)
 [ ] Compile the .po in the same folder; only multisite.mo is loaded:
@@ -160,6 +162,7 @@ agent.
 [ ] Optional features, only what is needed:
 - Machines in state ALREADY_USED      -> hv-AlreadyUsed
 - Machines in state AGENT_UNREACHABLE -> hv-AgentUnreachable
+- Machines in state MAINTENANCE       -> hv-Maintenance
 - Unified Access Gateways (UAG)       -> hv-UAG-<Name>
 with the sub-options: Blast connections, PCoIP connections,
 gateway certificate health, unrecognized requests.
@@ -224,6 +227,7 @@ hv-<PoolName>          one per pool
 hv-AllPools            one per host
 hv-AlreadyUsed         only if the feature is on
 hv-AgentUnreachable    only if the feature is on
+hv-Maintenance         only if the feature is on
 hv-UAG-<Name>          one per UAG, only if the feature is on
 hv-Licence             only if licence collection is on
 [ ] Every hv-<PoolName> service carries the service label
@@ -265,11 +269,18 @@ licence limit. Without a rule, no boundary or limit lines are emitted.
 the actual agent section and service discovery. Test errors on a test
 host; failures before the licence block may only reach the pool section.
 8.2 Machine states
-[ ] hv-AlreadyUsed and hv-AgentUnreachable show the total over all
-pools. In a healthy environment the count is 0.
-[ ] Default thresholds WARN 3 / CRIT 10 (rules horizon_mon_already_used
-and horizon_mon_unreachable). Adjust if needed.
-[ ] One metric per pool plus the total; all pools appear, also with 0.
+[ ] Enable each required status separately in the Bakery rule; bake,
+    deploy, run service discovery and verify the three services.
+[ ] Confirm counts and up to five machine names per pool for positive
+    enabled statuses. Verify pool attribution against Horizon.
+[ ] When all enabled counts are zero, sections remain present with
+    zero values and no machine inventory request is made.
+[ ] For hv-Maintenance check default WARN at 3 and CRIT at 10, as well
+    as custom levels. At zero, the default state is OK.
+[ ] Set no thresholds temporarily: hv-Maintenance is OK and its metric
+    remains present. Restore the desired rule afterwards.
+[ ] Verify API failure handling on a test host and restore settings.
+
 8.3 UAG
 [ ] One service hv-UAG-<Name> per UAG that is registered at the
 Connection Server and visible in the Horizon Console.
@@ -400,3 +411,13 @@ Done by:                ______________________________
 [ ] Open findings (list):
 ______________________________________________________________
 ______________________________________________________________
+
+RELEASE 0.2.2 FINAL CHECKS
+[ ] Export all installed 0.2.2 files and compare source paths, names,
+    Bakery configuration, sections, rulesets and the documentation.
+[ ] Verify set_version.py includes every extension file, including
+    licence and maintenance components; check all headers and .po.
+[ ] Validate plugins, compile the translation, reload, bake and deploy.
+[ ] Check licence main graph and any further graph grouping separately;
+    do not assume implementation or testing without confirmation.
+[ ] Review translations, git diff and release package contents.

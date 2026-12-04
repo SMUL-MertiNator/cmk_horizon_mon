@@ -1,7 +1,7 @@
 # HORIZON_MON - TODO
-# Version 0.2.1 - applies to Checkmk 2.4 and 2.5
+# Version 0.2.2 - applies to Checkmk 2.4 and 2.5
 #
-# File: ToDo_0.2.1.txt
+# File: ToDo_0.2.2.txt
 #
 # Version numbering:
 # As of 0.1.3, all files of the extension carry the common extension

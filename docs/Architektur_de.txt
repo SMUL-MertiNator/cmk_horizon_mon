@@ -1,17 +1,17 @@
 # HORIZON_MON - ARCHITEKTUR
-# Version 0.2.1 - gilt für Checkmk 2.4 und 2.5
+# Version 0.2.2 - gilt für Checkmk 2.4 und 2.5
 #
 # File:
-# Architektur_0.2.1_de.txt
-# (englische Fassung: Architecture_0.2.1_en.txt)
+# Architektur_0.2.2_de.txt
+# (englische Fassung: Architecture_0.2.2_en.txt)
 #
 # Version numbering:
 # As of 0.1.3, all files of the extension carry the common extension
 # version. The document version equals the extension version.
 #
 # Grundlage:
-# Code-Stand horizon_mon_0.2.1_all.md. Dieses Dokument ersetzt
-# Architektur.txt und architektur.txt.
+# Basis: Export 0.2.1 und bestätigte Änderungen für 0.2.2.
+# Abgleich gegen den vollständigen Export 0.2.2 steht noch aus.
 =======================================================================
 1. ÜBERSICHT
 =======================================================================
@@ -24,6 +24,7 @@ Horizon-Pools                hv-<Poolname>        ein Service je Pool
 Alle Pools zusammen          hv-AllPools          Summen-Service
 Maschinen ALREADY_USED       hv-AlreadyUsed       optional
 Maschinen AGENT_UNREACHABLE  hv-AgentUnreachable  optional
+Maschinen MAINTENANCE        hv-Maintenance       optional
 Unified Access Gateways      hv-UAG-<Name>        optional, je UAG einer
 Lizenznutzung                hv-Licence           optional
 Die Erweiterung besteht aus:
@@ -144,8 +145,9 @@ Details: siehe Kapitel 6.1.
 
 ## 3.5 Check-Plugin Maschinenstatus
 Datei:  .../agent_based/horizon_mon_machine_states.py
-Sections: horizon_mon_already_used, horizon_mon_unreachable
-Services: hv-AlreadyUsed, hv-AgentUnreachable
+Sections: horizon_mon_already_used, horizon_mon_unreachable;
+Maintenance-Section: genaue Bezeichnung im 0.2.2-Export prüfen
+Services: hv-AlreadyUsed, hv-AgentUnreachable, hv-Maintenance
 Details: siehe Kapitel 6.2.
 
 ## 3.6 Check-Plugin UAG
@@ -244,6 +246,7 @@ immer                     horizon_mon_pool_usage    hv-<Poolname>,
                                                     hv-AllPools
 collect_already_used      horizon_mon_already_used  hv-AlreadyUsed
 collect_unreachable       horizon_mon_unreachable   hv-AgentUnreachable
+Maintenance-Option und Section: genaue Schlüssel im Export prüfen; hv-Maintenance
 collect_licence           horizon_mon_licence       hv-Licence
 uag                       horizon_mon_uag           hv-UAG-<Name>
 Eine optionale Section wird nur ausgegeben, wenn ihre Funktion an ist.
@@ -296,7 +299,8 @@ REST-Aufrufe (Version im Pfad):
 POST  /login und /logout
 GET   inventory/v11/desktop-pools
 GET   monitor/v3/desktop-pools/metrics
-GET   inventory/v7/machines     (optional: AlreadyUsed, Unreachable)
+GET   monitor/v1/machines/count-metrics (optionale Maschinenstatus)
+GET   inventory/v7/machines     (nur bei positivem aktiviertem Status)
 GET   monitor/v5/gateways       (optional: UAG)
 Voraussetzung (gilt ab Schritt 2): Get-GMSACredential stammt aus dem
 PowerShell-Modul GMSACredential. Das Modul gehört nicht zur Erweiterung
@@ -314,11 +318,10 @@ Body, damit Sonderzeichen im Passwort korrekt übertragen werden).
 4. Pools (v11) und Pool-Metriken (v3) abfragen. Die Metriken über die
 Pool-ID indizieren.
 5. Section horizon_mon_pool_usage ausgeben.
-6. Wenn AlreadyUsed oder Unreachable an ist: die Maschinen einmal
-abfragen, mit Paging (500 je Seite, höchstens 100 Seiten; der
-Header HAS_MORE_RECORDS steuert weitere Seiten). Die Sections
-horizon_mon_already_used / horizon_mon_unreachable ausgeben. Ein
-Fehler hier betrifft nur diese Sections.
+6. Für aktivierte Maschinenstatus count-metrics abrufen. Bei mindestens
+   einem positiven aktivierten Zähler das Maschineninventar einmal
+   abrufen, um Namen und Pools zuzuordnen. Bei ausschließlich Nullwerten
+   kein Inventarabruf; aktivierte Sections enthalten weiterhin Nullwerte.
 7. Wenn UAG an ist: monitor/v5/gateways abfragen und die Section
 horizon_mon_uag ausgeben. Die Section wird erst nach der Schleife
 geschrieben, damit bei einem Fehler keine halbe Section entsteht.
@@ -379,37 +382,16 @@ received". Seit 0.1.5 wird die ERROR-Zeile ausgewertet.
 Discovery: Eine Section, die nur eine ERROR-Zeile enthält, erzeugt
 hv-AllPools (damit der Fehler sichtbar ist), aber keinen Pool-Service.
 
-## 6.2 Maschinenstatus: Sections horizon_mon_already_used und
-horizon_mon_unreachable
-Kopfzeile: <<<horizon_mon_already_used:sep(124)>>> und
-<<<horizon_mon_unreachable:sep(124)>>>
-Spalten (3): pool | count | machines
-* count    = Anzahl der Maschinen im Status der Funktion
-* machines = bis zu 5 Maschinennamen je Pool, kommagetrennt
-* Je bekanntem Pool eine Zeile, auch mit Anzahl 0, damit die Graphen
-ohne Lücken durchlaufen. Die Sammelzeile "(no pool)" (Maschinen
-ohne Pool) erscheint nur, wenn ihre Anzahl größer als 0 ist.
-Feld für den Maschinenstatus: "state" (inventory/v7/machines).
-* hv-AlreadyUsed       zählt den Status ALREADY_USED
-* hv-AgentUnreachable  zählt den Status AGENT_UNREACHABLE
-Ein Parser bedient beide Sections. Zeilen mit nicht numerischer
-Anzahl werden übersprungen; ein Pool mit dem Namen "pool" (Groß-/
-Kleinschreibung egal) gilt als Kopfzeile (Kapitel 8.2).
-Logik (beide Services gleich):
-* Summe über alle Pools mit oberen Schwellen (Ruleset
-horizon_mon_already_used / horizon_mon_unreachable, Standard
-WARN 3 / CRIT 10, "alle Pools" zusammen). Bei Gleichheit mit dem
-Schwellenwert wird ausgelöst (größer oder gleich). In einer
-fehlerfreien Umgebung ist die Anzahl 0.
-* Zusammenfassung: betroffene Pools mit Anzahl; Detailzeile je Pool
-mit bis zu 5 Maschinennamen ("..." bei mehr).
-* Metriken: Summe (already_used_total bzw. unreachable_total) plus
-eine Metrik je Pool. Name: <Präfix>_<Poolname>, jede Folge von
-Zeichen außer A-Z, a-z, 0-9 wird durch "_" ersetzt; bei Kollision
-folgt eine Nummer (_2, _3). Die Pools werden vorher sortiert.
-* ERROR-Zeile in der Section: UNKNOWN "Horizon API error: <Text>".
-* Auch eine Section mit nur einer ERROR-Zeile wird entdeckt. Der
-Service existiert dann und zeigt den Fehler.
+## 6.2 Maschinenstatus: AlreadyUsed, Unreachable und Maintenance
+Die drei Status ALREADY_USED, AGENT_UNREACHABLE und MAINTENANCE
+werden getrennt über Bakery-Optionen aktiviert und als eigenständige
+Services ausgewertet. Die Ausgabe enthält Anzahl und bis zu fünf
+Maschinennamen je Pool. Die Details zur genauen Section- und
+Feldstruktur sind gegen den vollständigen 0.2.2-Export zu prüfen.
+Für hv-Maintenance gilt ohne abweichende Regel WARN ab 3 und CRIT
+ab 10; 0 ist OK. Die Schwellen sind konfigurierbar. Bei „Keine
+Schwellenwerte“ (no_levels) ist der Service OK und die Metrik bleibt
+erhalten. Ein ungültiger Schwellenwert führt zu UNKNOWN.
 
 ## 6.3 UAG: Section horizon_mon_uag
 Kopfzeile: <<<horizon_mon_uag:sep(124)>>>
@@ -635,10 +617,10 @@ cmk -R
 Die Ausgabe darf keine Zeile "Error in agent based plugin" enthalten.
 9.6 Version und Plattformangabe in den Dateiköpfen (erwartet: keine
 Ausgabe)
-V=0.2.1
+V=0.2.2
 grep -LF "$V" $(find ~/local -type f -name 'horizon_mon*' -not -path '*/__pycache__/*')
 grep -L "Checkmk 2.4 and 2.5" $(find ~/local -type f \( -name 'horizon_mon*.py' -o -name 'horizon_mon*.ps1' \) -not -path '*/__pycache__/*')
-Alternativ: python3 set_platform_header.py --version 0.2.1 --check
+Alternativ: python3 set_platform_header.py --version 0.2.2 --check
 9.7 Agent-Ausgabe
 cmk -D <HOST>
 cmk -d <HOST> | grep -A20 -B2 horizon_mon
@@ -689,7 +671,10 @@ Stimmt die msgid exakt mit dem Text im Code überein?
 =======================================================================
 11. PRÜFSTAND
 =======================================================================
-* Der Export 0.2.1 wurde inhaltlich und auf Python-Syntax geprüft.
+* Der Export 0.2.1 wurde geprüft; der vollständige Export 0.2.2
+  und seine Versionsheader sind noch gegenzuprüfen.
+* Laut Nutzer: Positive Maschinenstatus, Nullfall, Maintenance-
+  Schwellen und no_levels sowie cmk-validate-plugins geprüft.
 * Laut Rückmeldung getestet: Übersetzungen und Hauptgraph, mit und ohne
   Lizenzregel; Behandlung fehlender Werte; Bakery und Agent; Validierung
   sowie Grenzwerte. Die weitere Graphgruppierung bleibt vorerst unverändert.

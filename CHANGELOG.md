@@ -1,3 +1,14 @@
+v0.2.2 - Machine states and maintenance
+• Added: Separate Bakery controls and services for ALREADY_USED,
+  AGENT_UNREACHABLE and MAINTENANCE, including hv-Maintenance.
+• Changed: Query machine count-metrics first; query inventory once only
+  when an enabled status is positive. Zero sections remain available.
+• Added: Counts and up to five machine names per pool.
+• Added: Configurable maintenance thresholds, default WARN 3 / CRIT 10.
+• Fixed: no_levels keeps hv-Maintenance OK and retains its metric.
+• Validation: positive and zero cases, no_levels and plugin validation
+  confirmed by the user. Complete 0.2.2 export review remains pending.
+
 v0.2.1 - Licence monitoring, Change
 • Added: Optional licence usage collection via GET
 /monitor/v1/licenses/usage-metrics and the hv-Licence service. The
