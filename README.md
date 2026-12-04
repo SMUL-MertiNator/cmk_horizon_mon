@@ -2,7 +2,7 @@
 
 Checkmk extension for monitoring an Omnissa Horizon environment: desktop pools, machine states and Unified Access Gateways (UAG).
 
-![Version 0.2.0](docs/images/version-0_2_0.png) ![Checkmk](docs/images/checkmk-2_4-2_5.png) ![Horizon](docs/images/horizon-25_03-plus.png)
+![Version 0.2.2](https://img.shields.io/badge/version-0.2.2-blue) ![Checkmk](https://img.shields.io/badge/Checkmk-2.4%20%7C%202.5-green) ![Horizon](https://img.shields.io/badge/Omnissa%20Horizon-25.03%2B-lightgrey)
 
 ## Getting started
 
@@ -39,6 +39,9 @@ Bakery rule -> Agent (plugin + .cfg) -> Horizon REST API -> check plugins -> hv-
 | `hv-AlreadyUsed` | Machines in state `ALREADY_USED`, total and per pool (default WARN 3 / CRIT 10) | yes |
 | `hv-AgentUnreachable` | Machines in state `AGENT_UNREACHABLE`, total and per pool (default WARN 3 / CRIT 10) | yes |
 | `hv-UAG-<Name>` | Gateway status, version, active, Blast and PCoIP connections, unrecognized requests, certificate validity | yes |
+| `hv-Maintenance` | Machines in state `MAINTENANCE`, including pool and machine names (default WARN 3 / CRIT 10) | yes |
+| `hv-Licence` | Current and highest Horizon licence usage, including concurrent connections, named users and sessions; configurable thresholds for concurrent connections | yes |
+
 
 Pool services carry the service label `horizon_mon/type:pool`. A label-based view and dashboard ("Horizon pools") list all pools dynamically, including new ones.
 
@@ -89,10 +92,10 @@ archived_mkps/     previous MKP packages
 
 ## Status and contact
 
-Version 0.2.0, in operation on Checkmk 2.4. and Checkmk 2.5
+Version 0.2.2, in operation on Checkmk 2.4. and Checkmk 2.5
 
-- Maintainer: `<Thomas Merten, Team IuK SMUL, thomas.merten@smul.sachsen.de>`
-- License: 
+Maintainer: `<Thomas Merten, Team IuK SMUL, thomas.merten@smul.sachsen.de>`
+
 ## Lizenz
 
 Dieses Projekt steht unter der **GNU General Public License v2.0** (GPLv2). 
